@@ -304,6 +304,8 @@
     .foot-logo .mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-md); background: #3D3A8F; color: #F3F1FF; font: 400 1.125rem/1 Georgia, serif; }
     .foot-brand p { margin-top: var(--s4); max-width: 38ch; }
     .foot-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--s5); padding: 6px 13px; border-radius: var(--r-md); border: 1px solid rgba(76, 200, 140, 0.35); background: rgba(76, 200, 140, 0.08); color: #7FE0B0; font-size: 0.875rem; }
+    a.foot-pill, a.foot-pill:visited { color: #7FE0B0; text-decoration: none; transition: background 0.15s, border-color 0.15s; }
+    a.foot-pill:hover, a.foot-pill:focus-visible { color: #A6F0CB; background: rgba(76, 200, 140, 0.16); border-color: rgba(76, 200, 140, 0.6); text-decoration: none; }
     .foot-pill i { width: 8px; height: 8px; border-radius: 50%; background: #4CC88C; box-shadow: 0 0 0 3px rgba(76, 200, 140, 0.2); }
     .foot-social { display: flex !important; gap: var(--s2) !important; margin-top: var(--s5) !important; }
     .foot-social a { justify-content: center; width: 36px; height: 36px; border-radius: var(--r-md); border: 1px solid var(--footer-line); }
@@ -860,7 +862,7 @@
         <div class="foot-brand">
           <a class="foot-logo" href="#/"><span class="mark" aria-hidden="true">Σ</span><span><b>Sigmah</b> Research Lab</span></a>
           <p>Sigmah Research Lab works on machine learning for health and imaging: models that are accurate, efficient and honest about how sure they are.</p>
-          <span class="foot-pill"><i aria-hidden="true"></i>Open to research collaborations</span>
+          <a class="foot-pill" href="#/opportunities"><i aria-hidden="true"></i>Open to research collaborations</a>
           <ul class="foot-social" aria-label="Sigmah online">
             <li><a href="https://github.com/sigmahlab" rel="noopener" aria-label="GitHub"><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg></a></li>
             <li><a href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab" aria-label="Email"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></a></li>
@@ -1101,6 +1103,7 @@
       if (e.target.closest('[data-dash]')) { browsing = false; render(true); return; }
       if (e.target.closest('[data-logout]')) { store.del(SESSION); browsing = false; if (location.hash.startsWith('#/')) render(true); else location.hash = '#/'; return; }
       const li = e.target.closest('[data-login]');
+      if (li && store.get(SESSION)) { browsing = false; render(true); return; } // already signed in: go to dashboard
       if (li) openLogin(li.dataset.login);
     });
 

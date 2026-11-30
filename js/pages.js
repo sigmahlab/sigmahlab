@@ -595,6 +595,8 @@
     c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, size, size);
     return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
   }
+  const PHOTO_MB = 2, CV_MB = 5; // upload size limits
+  const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
   async function register() {
     const [site, pos, areaD] = await Promise.all([data('site'), data('positions'), data('areas')]);
     const areas = withSlug(areaD.items);
@@ -605,7 +607,7 @@
     main.innerHTML = section(`<div class="two-col top apply-layout">
       <div>${heading('Apply to Join', { split: 2, sub: 'Tell us about yourself and the role you want. Read the responsibilities and the terms carefully: you tick each one before you can apply.' })}
         <ol class="numbered" style="margin-top:8px">
-          <li><p><b>Fill in the form</b>, add a photo and pick the role you want.</p></li>
+          <li><p><b>Fill in the form</b>, upload your CV or resume and a photo, and pick the role you want.</p></li>
           <li><p><b>Tick every responsibility</b> for that role and accept the terms.</p></li>
           <li><p><b>We review it</b>, may ask for a short call, and reply by email with your member passcode if you are accepted.</p></li>
         </ol>
@@ -621,7 +623,7 @@
               <input class="sr-only" id="ph-input" type="file" accept="image/jpeg,image/png,image/webp">
               <button type="button" class="btn btn-quiet btn-sm" id="ph-remove" hidden>Remove</button>
             </div>
-            <p class="small muted" id="ph-note" style="margin-top:6px">JPG, PNG or WebP, up to 5 MB. A clear, front-facing photo with a plain background. It is used on your profile if you join.</p>
+            <p class="small muted" id="ph-note" style="margin-top:6px">JPG, PNG or WebP, up to ${PHOTO_MB} MB. A clear, front-facing photo with a plain background. It is used on your profile if you join.</p>
           </div>
         </div>
         <label>Full name<input name="name" autocomplete="name" required></label>
@@ -643,7 +645,19 @@
           <optgroup label="Other"><option>Not sure yet</option><option>Another topic (I describe it below)</option></optgroup></select></label>
         <label>GitHub <small>(optional)</small><input name="github" placeholder="username or link"></label>
         <label>LinkedIn / Scholar / ORCID <small>(optional)</small><input name="profile" placeholder="link"></label>
-        <label class="wide">CV link <small>(optional)</small><input name="cv" type="url" placeholder="https://…"></label>
+        <div class="wide cv-up" role="group" aria-labelledby="cv-lbl">
+          <span class="lbl" id="cv-lbl">Academic CV or Resume</span>
+          <div class="cv-drop" id="cv-drop">
+            <span class="cv-ico" aria-hidden="true">${icon('file', '')}</span>
+            <div class="cv-info">
+              <b id="cv-name">No file chosen</b>
+              <span class="small muted" id="cv-note">PDF, DOC or DOCX, up to ${CV_MB} MB.</span>
+            </div>
+            <label class="btn btn-secondary btn-sm" for="cv-input"><span id="cv-btn-text">Upload CV</span></label>
+            <input class="sr-only" id="cv-input" name="cvfile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+            <button type="button" class="btn btn-quiet btn-sm" id="cv-remove" hidden>Remove</button>
+          </div>
+        </div>
         <label class="wide">About you and what you want to work on<textarea name="about" rows="5" required></textarea></label>
 
         <fieldset class="wide tick-box" id="resp-box" hidden>
@@ -701,7 +715,7 @@
       if (!file) return;
       phNote.className = 'small muted';
       if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { phNote.textContent = 'Please choose a JPG, PNG or WebP image.'; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
-      if (file.size > 5 * 1024 * 1024) { phNote.textContent = 'That photo is over 5 MB. Please choose a smaller one.'; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
+      if (file.size > PHOTO_MB * 1024 * 1024) { phNote.textContent = `That photo is ${fmtSize(file.size)}; the limit is ${PHOTO_MB} MB. Please choose a smaller one.`; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
       try {
         photo = await squarePhoto(file);
         prev.innerHTML = `<img src="${URL.createObjectURL(photo)}" alt="">`;
@@ -715,6 +729,31 @@
       photo = null; phInput.value = ''; prev.innerHTML = icon('user', ''); prev.classList.remove('has');
       main.querySelector('#ph-btn-text').textContent = 'Upload photo';
       main.querySelector('#ph-remove').hidden = true; phNote.textContent = phNoteText;
+    });
+
+    // Academic CV / Resume upload (required): PDF, DOC or DOCX within the size limit
+    let cv = null;
+    const cvInput = main.querySelector('#cv-input'), cvName = main.querySelector('#cv-name'), cvNote = main.querySelector('#cv-note'), cvDrop = main.querySelector('#cv-drop');
+    const cvNoteText = cvNote.textContent;
+    const cvErr = (t) => { cv = null; cvInput.value = ''; cvNote.textContent = t; cvNote.className = 'small form-msg err'; cvDrop.classList.add('bad'); };
+    function setCv(file) {
+      cvDrop.classList.remove('bad', 'ok'); cvNote.className = 'small muted';
+      if (!/\.(pdf|docx?)$/i.test(file.name)) return cvErr('Please upload a PDF, DOC or DOCX file.');
+      if (file.size > CV_MB * 1024 * 1024) return cvErr(`That file is ${fmtSize(file.size)}; the limit is ${CV_MB} MB. Please upload a smaller file.`);
+      if (!file.size) return cvErr('That file is empty. Please choose another one.');
+      cv = file;
+      cvName.textContent = file.name; cvNote.textContent = `${fmtSize(file.size)} · ready`;
+      cvDrop.classList.add('ok');
+      main.querySelector('#cv-btn-text').textContent = 'Change file';
+      main.querySelector('#cv-remove').hidden = false;
+    }
+    cvInput.addEventListener('change', () => { if (cvInput.files[0]) setCv(cvInput.files[0]); });
+    ['dragover', 'dragenter'].forEach((ev) => cvDrop.addEventListener(ev, (e) => { e.preventDefault(); cvDrop.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach((ev) => cvDrop.addEventListener(ev, () => cvDrop.classList.remove('drag')));
+    cvDrop.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) setCv(e.dataTransfer.files[0]); });
+    main.querySelector('#cv-remove').addEventListener('click', () => {
+      cv = null; cvInput.value = ''; cvName.textContent = 'No file chosen'; cvNote.textContent = cvNoteText; cvNote.className = 'small muted';
+      cvDrop.classList.remove('ok', 'bad'); main.querySelector('#cv-btn-text').textContent = 'Upload CV'; main.querySelector('#cv-remove').hidden = true;
     });
 
     // Responsibilities for the chosen role
@@ -768,12 +807,13 @@
         msg.textContent = 'Enter a phone number of 6 to 15 digits, or leave it empty.'; msg.className = 'form-msg err'; return;
       }
       f.elements.phone.removeAttribute('aria-invalid');
+      if (!cv) { cvErr(`Please upload your Academic CV or Resume (PDF, DOC or DOCX, up to ${CV_MB} MB).`); msg.textContent = 'Please upload your Academic CV or Resume.'; msg.className = 'form-msg err'; main.querySelector('#cv-drop label').focus(); cvDrop.scrollIntoView({ block: 'center' }); return; }
       const left = missing();
       if (left.length) { msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err'; return; }
       const v = (n) => (n === 'phone' ? phoneValue() : f.elements[n].value.trim());
       const role = roles.find((x) => x.role === v('role'));
       const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Nationality', 'nationality'], ['Institution', 'institution'],
-        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['CV', 'cv'], ['About', 'about']];
+        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['About', 'about']];
       const accepted = `Accepted all ${role.responsibilities.length} responsibilities for ${role.role}`;
       const agreed = `Agreed to the Terms & Conditions (version ${terms.version})`;
       const photoName = `photo-${slugify(v('name')) || 'applicant'}.jpg`;
@@ -784,10 +824,11 @@
         fd.append('Responsibilities', accepted); fd.append('Terms', agreed);
         fd.append('_subject', `Application: ${v('role')} — ${v('name')}`);
         if (photo) fd.append('photo', photo, photoName);
+        fd.append('cv', cv, cv.name);
         try {
           const r = await fetch(site.registration_form_endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
           if (!r.ok) throw new Error(r.status);
-          f.reset(); main.querySelector('#ph-remove').click(); showResp();
+          f.reset(); main.querySelector('#ph-remove').click(); main.querySelector('#cv-remove').click(); showResp();
           msg.textContent = 'Thank you. Your application has been sent; we will reply by email.'; msg.className = 'form-msg ok';
         } catch (err) { msg.innerHTML = `It couldn’t be sent. Please email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.`; msg.className = 'form-msg err'; }
         return;
@@ -798,13 +839,13 @@
         a.href = URL.createObjectURL(photo); a.download = photoName;
         document.body.appendChild(a); a.click(); a.remove();
       }
-      const bodyText = fields.map(([l, n]) => `${l}: ${v(n) || '-'}`).join('\n') + `\n\n${accepted}.\n${agreed}.` + (photo ? `\n\nPhoto: attached (${photoName}).` : '');
+      const bodyText = fields.map(([l, n]) => `${l}: ${v(n) || '-'}`).join('\n') + `\n\n${accepted}.\n${agreed}.` +
+        `\n\nAttached: CV / Resume (${cv.name})` + (photo ? `, photo (${photoName})` : '') + '.';
       setTimeout(() => {
         location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Application: ${v('role')} — ${v('name')}`)}&body=${encodeURIComponent(bodyText)}`;
       }, photo ? 600 : 0);
-      msg.textContent = photo
-        ? `Your email app should open with the application ready. Your photo was saved as ${photoName}: attach it to the email, then press Send.`
-        : 'Your email app should open with the application ready. Press Send there.';
+      msg.textContent = `Your email app should open with the application ready. Attach your CV (${cv.name})` +
+        (photo ? ` and your photo (saved as ${photoName})` : '') + ' to the email, then press Send.';
       msg.className = 'form-msg ok';
     });
   }

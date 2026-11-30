@@ -654,6 +654,12 @@ blockquote.pull { margin: 28px 0; padding: 8px 0 8px 24px; border-left: 4px soli
 .state.working { background: var(--sg-green-wash); color: var(--sg-green); }
 .state.working i { animation: blink 1.6s ease-in-out infinite; }
 .state.done { background: var(--sg-blue-wash); color: var(--sg-blue); }
+.state.paused { background: var(--sg-yellow-wash); color: var(--sg-yellow); }
+.tz-note { margin-top: 8px; font-size: 13px; color: var(--sg-muted); }
+.tz-clocks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 14px; color: var(--sg-ink); font-variant-numeric: tabular-nums; }
+.tz-clocks span { padding: 4px 10px; border-radius: 999px; background: var(--sg-bg-soft); border: 1px solid var(--sg-line); }
+.tz-clocks small { color: var(--sg-muted); }
+.ring-wrap #ra-break-btn { min-width: 170px; }
 @keyframes blink { 50% { opacity: .25; } }
 .clock { margin-top: 16px; font: 300 clamp(48px, 9vw, 72px)/1 var(--sg-font-body); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--sg-heading); }
 .clock-sub { margin-top: 12px; color: var(--sg-muted); font-size: 15px; }

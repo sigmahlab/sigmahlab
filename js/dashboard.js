@@ -1,113 +1,162 @@
-/* SIGMAH Research Lab: member and RA dashboards (moved unchanged from the old single page).
+/* SIGMAH Research Lab: member and RA dashboards.
    Opened with a personal Lab ID + password (js/layout.js, data/accounts.json); checked in the browser.
-   All attendance data stays in the browser's localStorage. */
+   Attendance data stays in the browser's localStorage. All RA times are Bangladesh time (Asia/Dhaka, UTC+6),
+   whatever the device clock's time zone; a shift may run past midnight; breaks are left out of worked hours. */
 (function () {
     'use strict';
     const SG = window.SG;
     const $ = (id) => document.getElementById(id);
     const store = SG.store;
     const pad = (n) => String(n).padStart(2, '0');
-    const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const dayOf = (iso) => new Date(iso + 'T00:00:00').getDay();
     const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const fmtH = (h) => (Math.round(h * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const minsBetween = (a, b) => { const [ah, am] = a.split(':').map(Number); const [bh, bm] = b.split(':').map(Number); return (bh * 60 + bm) - (ah * 60 + am); };
+    const fmtMin = (m) => `${Math.round(m)} min`;
     const RULES = { min: 80, max: 100, perDay: 5, days: [0, 1, 2, 3] };
 
-    // ---------- RA: daily check-in / check-out (Anita's device) ----------
-    const SELF = 'sigmah.ra.self.days'; // { 'YYYY-MM-DD': { in:'HH:MM', out:'HH:MM'|null, tasks:'' } }
+    // ---------- Bangladesh time (the lab's working time zone) ----------
+    const LAB_TZ = 'Asia/Dhaka', LAB_UTC = 6; // Bangladesh has no daylight saving
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: LAB_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const bd = (d) => Object.fromEntries(fmt.formatToParts(d).map((p) => [p.type, p.value]));
+    const bdDate = (d) => { const p = bd(d); return `${p.year}-${p.month}-${p.day}`; };
+    const bdTime = (d) => { const p = bd(d); return `${p.hour}:${p.minute}`; };
+    const dayOf = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
+    const tsOf = (date, hhmm) => { const [y, m, d] = date.split('-').map(Number), [h, mi] = hhmm.split(':').map(Number); return Date.UTC(y, m - 1, d, h - LAB_UTC, mi); };
+    const longDate = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+
+    // ---------- RA: daily check-in / check-out ----------
+    // Record per Bangladesh date of check-in: { in:'HH:MM', inTs, out:'HH:MM'|null, outTs, breaks:[{s, e}], breakMin?, tasks }
+    const SELF = 'sigmah.ra.self.days';
     const loadSelf = () => { try { return JSON.parse(store.get(SELF) || '{}'); } catch { return {}; } };
     const saveSelf = (d) => store.set(SELF, JSON.stringify(d));
     let tick = null;
 
-    function dayHours(rec) {
-      if (!rec || !rec.in) return 0;
-      const end = rec.out || hhmm(new Date());
-      return Math.max(0, minsBetween(rec.in, end)) / 60;
+    const inTsOf = (date, r) => r.inTs || tsOf(date, r.in);
+    function outTsOf(date, r) {
+      if (!r.out) return null;
+      if (r.outTs) return r.outTs;
+      let t = tsOf(date, r.out);
+      if (t < inTsOf(date, r)) t += 864e5; // checked out after midnight
+      return t;
     }
-    function reportText(date, rec) {
-      const hours = Math.min(RULES.perDay, dayHours(rec));
-      const tasks = (rec.tasks || '').replace(/\s+/g, ' ').trim();
+    const onBreak = (r) => !!(r && r.breaks && r.breaks.some((b) => !b.e));
+    function breakMs(r, now) {
+      if (r.breakMin != null) return r.breakMin * 60000;
+      return (r.breaks || []).reduce((s, b) => s + Math.max(0, (b.e || now) - b.s), 0);
+    }
+    function workedMs(date, r, now) {
+      if (!r || !r.in) return 0;
+      const end = outTsOf(date, r) || now;
+      return Math.max(0, end - inTsOf(date, r) - breakMs(r, now));
+    }
+    const dayHours = (date, r) => workedMs(date, r, Date.now()) / 36e5;
+    /* The shift on screen: an open one (even from yesterday, past midnight), else today's (Bangladesh date). */
+    function currentShift() {
+      const all = loadSelf(), today = bdDate(new Date());
+      const open = Object.keys(all).sort().reverse().find((d) => all[d] && all[d].in && !all[d].out);
+      const date = open || today;
+      return { all, date, rec: all[date], today };
+    }
+
+    function reportText(date, r) {
+      const now = Date.now(), hours = Math.min(RULES.perDay, workedMs(date, r, now) / 36e5), brk = Math.round(breakMs(r, now) / 60000);
+      const tasks = (r.tasks || '').replace(/\s+/g, ' ').trim();
+      const me = SG.getSession() || {};
+      const nextDay = outTsOf(date, r) && bdDate(new Date(outTsOf(date, r))) !== date;
       return [
-        `Sigmah RA daily report — ${(SG.getSession() || {}).name || 'Research Assistant'} (${(SG.getSession() || {}).lab_id || ''})`,
+        `Sigmah RA daily report — ${me.name || 'Research Assistant'} (${me.lab_id || ''})`,
         `Date: ${date} (${DAY[dayOf(date)]})`,
-        `Check-in: ${rec.in}   Check-out: ${rec.out}`,
-        `Hours: ${fmtH(hours)}`,
+        `Check-in: ${r.in}   Check-out: ${r.out}${nextDay ? ' (next day)' : ''}   Bangladesh time (UTC+6)`,
+        `Break: ${brk} min`,
+        `Hours worked: ${fmtH(hours)}`,
         `Work: ${tasks}`,
-        `#SIGMAH-RA ${date} ${rec.in} ${rec.out} ${fmtH(hours)} | ${tasks}`,
+        `#SIGMAH-RA ${date} ${r.in} ${r.out} ${fmtH(hours)} B${brk}m | ${tasks}`,
       ].join('\n');
     }
 
     function renderRA() {
-      const now = new Date(), today = isoDate(now), all = loadSelf(), rec = all[today];
-      const sched = RULES.days.includes(now.getDay());
-      $('ra-today-line').textContent = `${DAY[now.getDay()]}, ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${sched ? 'Scheduled work day (5 h)' : 'Not a scheduled work day'}`;
+      const now = new Date(), { date, rec, today } = currentShift();
+      const sched = RULES.days.includes(dayOf(today));
+      $('ra-today-line').textContent = `${DAY[dayOf(today)]}, ${longDate(today)} · ${sched ? 'Scheduled work day (5 h)' : 'Not a scheduled work day'} · Bangladesh time ${bdTime(now)}`;
 
-      const state = !rec ? 'idle' : rec.out ? 'done' : 'working';
+      const state = !rec ? 'idle' : rec.out ? 'done' : onBreak(rec) ? 'break' : 'working';
       const st = $('ra-state');
-      st.className = 'state' + (state === 'working' ? ' working' : state === 'done' ? ' done' : '');
-      $('ra-state-text').textContent = state === 'idle' ? 'Not checked in' : state === 'working' ? 'Working now' : 'Checked out';
-      $('ra-in').textContent = rec?.in || '—';
+      st.className = 'state' + (state === 'working' ? ' working' : state === 'done' ? ' done' : state === 'break' ? ' paused' : '');
+      $('ra-state-text').textContent = { idle: 'Not checked in', working: 'Working now', break: 'On break', done: 'Checked out' }[state];
+      $('ra-in').textContent = rec?.in ? rec.in + (date !== today && !rec.out ? ` (${date.slice(5)})` : '') : '—';
       $('ra-out').textContent = rec?.out || '—';
+      $('ra-brk').textContent = rec ? fmtMin(breakMs(rec, now.getTime()) / 60000) : '0 min';
 
       const mainBtn = $('ra-main-btn');
       mainBtn.hidden = state === 'done';
-      mainBtn.innerHTML = state === 'working'
-        ? '<svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Finish day'
-        : '<svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Check in';
-      mainBtn.className = 'btn btn-lg ' + (state === 'working' ? 'btn-primary' : 'btn-ok');
-      $('ra-day-form').hidden = state !== 'working';
+      mainBtn.innerHTML = state === 'idle'
+        ? '<svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Check in'
+        : '<svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Finish day';
+      mainBtn.className = 'btn btn-lg ' + (state === 'idle' ? 'btn-ok' : 'btn-primary');
+      const brkBtn = $('ra-break-btn');
+      brkBtn.hidden = !(state === 'working' || state === 'break');
+      brkBtn.querySelector('span').textContent = state === 'break' ? 'End break' : 'Start break';
+      brkBtn.className = 'btn ' + (state === 'break' ? 'btn-ok' : 'btn-secondary');
+      $('ra-day-form').hidden = !(state === 'working' || state === 'break');
       $('ra-report-box').hidden = state !== 'done';
 
       updateClock();
       clearInterval(tick);
-      if (state === 'working') tick = setInterval(updateClock, 1000);
+      if (state === 'working' || state === 'break') tick = setInterval(updateClock, 1000);
 
       if (state === 'done') {
-        const text = reportText(today, rec);
+        const text = reportText(date, rec);
         $('ra-report').textContent = text;
         $('ra-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-        $('ra-edit').elements.in.value = rec.in; $('ra-edit').elements.out.value = rec.out;
+        const f = $('ra-edit');
+        f.elements.in.value = rec.in; f.elements.out.value = rec.out; f.elements.brk.value = Math.round(breakMs(rec, Date.now()) / 60000);
       }
       renderSelfMonth();
     }
     function updateClock() {
-      const now = new Date(), rec = loadSelf()[isoDate(now)];
-      let secs = 0;
-      if (rec?.in) {
-        const [h, m] = rec.in.split(':').map(Number);
-        const start = new Date(now); start.setHours(h, m, 0, 0);
-        const end = rec.out ? (() => { const [oh, om] = rec.out.split(':').map(Number); const e = new Date(now); e.setHours(oh, om, 0, 0); return e; })() : now;
-        secs = Math.max(0, Math.floor((end - start) / 1000));
-      }
+      const now = Date.now(), { date, rec } = currentShift();
+      const secs = Math.floor(workedMs(date, rec, now) / 1000);
       $('ra-clock').textContent = `${Math.floor(secs / 3600)}:${pad(Math.floor(secs / 60) % 60)}:${pad(secs % 60)}`;
       const hrs = secs / 3600, frac = Math.min(1, hrs / RULES.perDay);
       const ring = $('ra-ring');
       ring.style.strokeDashoffset = String(477.5 * (1 - frac));
       ring.classList.toggle('ok', frac >= 1);
       $('ra-ring-text').textContent = `${fmtH(Math.min(hrs, 99))} h`;
-      $('ra-clock-sub').textContent = !rec ? 'Check in when you start work. The timer runs until you check out.'
+      if (rec) $('ra-brk').textContent = fmtMin(breakMs(rec, now) / 60000);
+      const brkOpen = rec && (rec.breaks || []).find((b) => !b.e);
+      $('ra-clock-sub').textContent = !rec ? 'Check in when you start work. The timer runs until you check out; breaks are not counted.'
         : rec.out ? 'Done for today. Send the report below to the admin.'
+        : brkOpen ? `On break since ${bdTime(new Date(brkOpen.s))}. The work timer is paused. Tap End break to continue.`
         : frac >= 1 ? 'You’ve reached today’s 5 hours. Write what you did and check out.'
         : `${fmtH(RULES.perDay - hrs)} h left to reach today’s 5 hours.`;
     }
     $('ra-main-btn').addEventListener('click', () => {
-      const now = new Date(), today = isoDate(now), all = loadSelf();
-      if (!all[today]) {
-        all[today] = { in: hhmm(now), out: null, tasks: '' };
+      const now = new Date(), { all, date, rec, today } = currentShift();
+      if (!rec) {
+        all[today] = { in: bdTime(now), inTs: now.getTime(), out: null, outTs: null, breaks: [], tasks: '' };
         if (!saveSelf(all)) { alert('This browser blocked saving. Use a normal (not private) window.'); return; }
         renderRA();
-      } else {
+      } else if (!rec.out) {
         $('ra-day-form').elements.tasks.focus();
       }
+      void date;
+    });
+    $('ra-break-btn').addEventListener('click', () => {
+      const now = Date.now(), { all, date, rec } = currentShift();
+      if (!rec || rec.out) return;
+      rec.breaks = rec.breaks || [];
+      delete rec.breakMin;
+      const open = rec.breaks.find((b) => !b.e);
+      if (open) open.e = now; else rec.breaks.push({ s: now, e: null });
+      all[date] = rec; saveSelf(all); renderRA();
     });
     $('ra-day-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const t = e.target.elements.tasks, msg = $('ra-day-msg');
       if (!t.value.trim()) { msg.textContent = 'Write a line about what you worked on first.'; msg.className = 'form-msg err'; t.setAttribute('aria-invalid', 'true'); t.setAttribute('aria-describedby', 'ra-day-msg'); t.focus(); return; }
-      const now = new Date(), today = isoDate(now), all = loadSelf();
-      all[today] = { ...all[today], out: hhmm(now), tasks: t.value.trim() };
+      const now = new Date(), { all, date, rec } = currentShift();
+      if (!rec) return;
+      (rec.breaks || []).forEach((b) => { if (!b.e) b.e = now.getTime(); }); // finishing ends any open break
+      all[date] = { ...rec, out: bdTime(now), outTs: now.getTime(), tasks: t.value.trim() };
       saveSelf(all); t.value = ''; msg.textContent = ''; t.removeAttribute('aria-invalid');
       renderRA();
       $('ra-wa').focus();
@@ -122,31 +171,37 @@
     });
     $('ra-edit').addEventListener('submit', (e) => {
       e.preventDefault();
-      const f = e.target, msg = $('ra-report-msg');
-      if (!f.elements.in.value || !f.elements.out.value || minsBetween(f.elements.in.value, f.elements.out.value) <= 0) { msg.textContent = 'Check-out must be after check-in.'; msg.className = 'form-msg err'; return; }
-      const today = isoDate(new Date()), all = loadSelf();
-      all[today] = { ...all[today], in: f.elements.in.value, out: f.elements.out.value };
+      const f = e.target, msg = $('ra-report-msg'), { all, date, rec } = currentShift();
+      const tin = f.elements.in.value, tout = f.elements.out.value, brk = Number(f.elements.brk.value) || 0;
+      if (!rec || !tin || !tout) { msg.textContent = 'Enter both times.'; msg.className = 'form-msg err'; return; }
+      const inTs = tsOf(date, tin); let outTs = tsOf(date, tout);
+      if (outTs <= inTs) outTs += 864e5; // past midnight
+      if (outTs - inTs > 16 * 36e5) { msg.textContent = 'That shift is longer than 16 hours. Check the times.'; msg.className = 'form-msg err'; return; }
+      if (brk * 60000 >= outTs - inTs) { msg.textContent = 'The break is longer than the shift.'; msg.className = 'form-msg err'; return; }
+      all[date] = { ...rec, in: tin, inTs, out: tout, outTs, breakMin: brk };
       saveSelf(all); f.hidden = true; $('ra-edit-toggle').setAttribute('aria-expanded', 'false');
       renderRA(); msg.textContent = 'Times updated. Send the new report.'; msg.className = 'form-msg ok';
     });
     function renderSelfMonth() {
-      const month = isoDate(new Date()).slice(0, 7), all = loadSelf();
+      const month = bdDate(new Date()).slice(0, 7), all = loadSelf(), now = Date.now();
       const days = Object.keys(all).filter((d) => d.startsWith(month)).sort();
-      const total = days.reduce((s, d) => s + Math.min(RULES.perDay, dayHours(all[d])), 0);
+      const total = days.reduce((s, d) => s + Math.min(RULES.perDay, dayHours(d, all[d])), 0);
       $('ra-self-hours').textContent = `${fmtH(total)} / ${RULES.max} h`;
       $('ra-self-fill').style.width = Math.min(100, total / RULES.max * 100) + '%';
       $('ra-self-fill').className = 'fill' + (total >= RULES.min ? ' ok' : '');
       $('ra-self-bar').setAttribute('aria-valuenow', String(Math.round(Math.min(total, RULES.max))));
       $('ra-self-days').textContent = `${days.length} day${days.length === 1 ? '' : 's'} worked`;
       const rows = $('ra-self-rows'); rows.innerHTML = '';
-      if (!days.length) { rows.innerHTML = '<tr><td colspan="5" class="empty">Nothing yet this month. Check in to start.</td></tr>'; return; }
+      if (!days.length) { rows.innerHTML = '<tr><td colspan="6" class="empty">Nothing yet this month. Check in to start.</td></tr>'; return; }
       for (const d of days.reverse()) {
         const r = all[d], tr = document.createElement('tr');
-        tr.innerHTML = '<td></td><td></td><td></td><td class="num"></td><td class="note"></td>';
+        tr.innerHTML = '<td></td><td></td><td></td><td class="num"></td><td class="num"></td><td class="note"></td>';
         tr.children[0].textContent = d; tr.children[1].textContent = DAY[dayOf(d)];
-        tr.children[2].textContent = `${r.in} – ${r.out || 'now'}`;
-        tr.children[3].textContent = fmtH(Math.min(RULES.perDay, dayHours(r)));
-        tr.children[4].textContent = r.tasks || '—';
+        const nd = r.out && outTsOf(d, r) && bdDate(new Date(outTsOf(d, r))) !== d;
+        tr.children[2].textContent = `${r.in} – ${r.out ? r.out + (nd ? ' (+1 day)' : '') : 'now'}`;
+        tr.children[3].textContent = fmtMin(breakMs(r, now) / 60000);
+        tr.children[4].textContent = fmtH(Math.min(RULES.perDay, dayHours(d, r)));
+        tr.children[5].textContent = r.tasks || '—';
         rows.appendChild(tr);
       }
     }

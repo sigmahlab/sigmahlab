@@ -53,8 +53,10 @@
               <p class="clock-sub" id="ra-clock-sub">Check in when you start work. The timer runs until you check out.</p>
               <div class="times">
                 <span>Check-in <b id="ra-in">—</b></span>
+                <span>Break <b id="ra-brk">0 min</b></span>
                 <span>Check-out <b id="ra-out">—</b></span>
               </div>
+              <p class="tz-note" id="ra-tz">Times are Bangladesh time (UTC+6).</p>
             </div>
             <div class="ring-wrap">
               <svg class="ring" viewBox="0 0 180 180" role="img" aria-labelledby="ring-label">
@@ -65,6 +67,7 @@
                 <text x="90" y="116" text-anchor="middle" class="small">of 5 h today</text>
               </svg>
               <button class="btn btn-ok btn-lg" type="button" id="ra-main-btn">Check in</button>
+              <button class="btn btn-secondary" type="button" id="ra-break-btn" hidden><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>Start break</span></button>
             </div>
           </div>
 
@@ -91,8 +94,9 @@
               <span class="form-msg" id="ra-report-msg" role="status" aria-live="polite"></span>
             </div>
             <form class="edit-times" id="ra-edit" hidden>
-              <label>Check-in<input type="time" name="in" required></label>
-              <label>Check-out<input type="time" name="out" required></label>
+              <label>Check-in <small>(BD)</small><input type="time" name="in" required></label>
+              <label>Check-out <small>(BD)</small><input type="time" name="out" required></label>
+              <label>Break <small>(min)</small><input type="number" name="brk" min="0" max="600" step="1" inputmode="numeric"></label>
               <button class="btn btn-quiet" type="submit">Save times</button>
             </form>
           </div>
@@ -112,7 +116,7 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Date</th><th>Day</th><th>Time</th><th class="num">Hours</th><th>Work</th></tr></thead>
+              <thead><tr><th>Date</th><th>Day</th><th>Time (BD)</th><th class="num">Break</th><th class="num">Hours</th><th>Work</th></tr></thead>
               <tbody id="ra-self-rows"></tbody>
             </table>
           </div>

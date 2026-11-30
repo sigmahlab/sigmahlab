@@ -50,7 +50,10 @@ It creates the new page (and removes pages for entries you deleted). Text-only e
 3. She sends it with **Send on WhatsApp** or **Copy report**.
 4. The admin opens the restricted admin panel and pastes it into **Add Anita's daily report**. Hours are recomputed from the times (capped at 5 h/day) and the attendance calendar marks the day present.
 
-Rules: Sunday–Wednesday, 5 h/day, 80 h minimum and 100 h maximum a month. The hourly rate is entered by the admin and is stored only in the admin's browser.
+Rules: Sunday–Wednesday, 5 h/day, 80 h minimum and 100 h maximum a month.
+
+- **Breaks:** **Start break / End break** pauses the work timer; break time is left out of worked hours, shown in the report (`B45m` in the `#SIGMAH-RA` line) and subtracted again on import. Finishing the day ends an open break.
+- **Time zones:** Anita works in Bangladesh (UTC+6) and the admin in China (UTC+8, 2 h ahead). All RA times are recorded in **Bangladesh time**, whatever the device clock says, and work days and dates follow Bangladesh. The admin panel shows live clocks for both places, and each log row in both Bangladesh and China time. A shift may run past midnight; it counts under its check-in date. The hourly rate is entered by the admin and is stored only in the admin's browser.
 
 ## Log in / Log out and member registration
 

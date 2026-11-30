@@ -15,6 +15,17 @@
     const fmtH = (h) => (Math.round(h * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const minsBetween = (a, b) => { const [ah, am] = a.split(':').map(Number); const [bh, bm] = b.split(':').map(Number); return (bh * 60 + bm) - (ah * 60 + am); };
     const RULES = { min: 80, max: 100, perDay: 5, days: [0, 1, 2, 3] };
+    // Time zones: Anita works in Bangladesh (UTC+6); the admin works in China (UTC+8, 2 h ahead). Neither uses daylight saving.
+    // Reports carry Bangladesh times; work days and dates follow Bangladesh.
+    const LAB_TZ = 'Asia/Dhaka', ADMIN_TZ = 'Asia/Shanghai', TZ_GAP_MIN = 120;
+    const ymdIn = (tz, d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date());
+    const hmIn = (tz, d) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d || new Date());
+    const bdToday = () => ymdIn(LAB_TZ);
+    function bdToChina(hhmm, plusDays) { // '22:54' (BD) -> '00:54 (+1 day)' (China); plusDays: the BD time is already a later day
+      const [h, m] = hhmm.split(':').map(Number), t = h * 60 + m + TZ_GAP_MIN + (plusDays || 0) * 1440, days = Math.floor(t / 1440);
+      return `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}${days ? ` (+${days} day${days > 1 ? 's' : ''})` : ''}`;
+    }
+    const shiftMins = (tin, tout) => { let m = minsBetween(tin, tout); if (m <= 0) m += 1440; return m; }; // past midnight
 
     // ---------- Admin passcode gate ----------
     // PBKDF2-SHA-256 hash of the admin passcode (never the passcode itself). Change it with:
@@ -47,8 +58,14 @@
     const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const monthInput = $('ra-month'), logForm = $('log-form'), logMsg = $('log-msg');
     const now0 = new Date();
-    monthInput.value = isoDate(now0).slice(0, 7);
-    logForm.elements.date.value = isoDate(now0);
+    monthInput.value = bdToday().slice(0, 7);
+    logForm.elements.date.value = bdToday();
+    void now0;
+    function tickClocks() {
+      const el = $('tz-clocks');
+      if (el) el.innerHTML = `<span><b>Bangladesh</b> ${hmIn(LAB_TZ)} · ${ymdIn(LAB_TZ)} <small>(Anita, UTC+6)</small></span><span><b>China</b> ${hmIn(ADMIN_TZ)} · ${ymdIn(ADMIN_TZ)} <small>(you, UTC+8)</small></span>`;
+    }
+    tickClocks(); setInterval(tickClocks, 30000);
 
     function renderTracker() {
       const month = monthInput.value;
@@ -80,7 +97,7 @@
 
       // Attendance calendar: every scheduled day (Sun–Wed) in the month
       const [y, m] = month.split('-').map(Number);
-      const today = isoDate(new Date());
+      const today = bdToday();
       const cal = $('att-cal'); cal.innerHTML = '';
       let present = 0, absent = 0, due = 0;
       for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
@@ -101,16 +118,19 @@
       $('att-summary').textContent = due ? `Present on ${present} of ${due} scheduled days so far${absent ? `, absent on ${absent}` : ''}.` : 'No scheduled days have passed yet this month.';
 
       const rows = $('log-rows'); rows.innerHTML = '';
-      if (!logs.length) { rows.innerHTML = '<tr><td colspan="7" class="empty">No hours logged for this month yet.</td></tr>'; return; }
+      if (!logs.length) { rows.innerHTML = '<tr><td colspan="9" class="empty">No hours logged for this month yet.</td></tr>'; return; }
       for (const l of logs) {
         const tr = document.createElement('tr');
         const off = !RULES.days.includes(dayOf(l.date));
-        tr.innerHTML = '<td></td><td></td><td></td><td class="num"></td><td class="note"></td><td><span class="src"></span></td><td><button class="del" type="button">Delete</button></td>';
+        tr.innerHTML = '<td></td><td></td><td></td><td></td><td class="num"></td><td class="num"></td><td class="note"></td><td><span class="src"></span></td><td><button class="del" type="button">Delete</button></td>';
         tr.children[0].textContent = l.date;
         tr.children[1].textContent = DAY[dayOf(l.date)] + (off ? ' (off day)' : '');
-        tr.children[2].textContent = l.in && l.out ? `${l.in} – ${l.out}` : '—';
-        tr.children[3].textContent = fmtH(l.hours);
-        tr.children[4].textContent = l.note || '—';
+        const nextDay = l.in && l.out && minsBetween(l.in, l.out) <= 0;
+        tr.children[2].textContent = l.in && l.out ? `${l.in} – ${l.out}${nextDay ? ' (+1 day)' : ''}` : '—';
+        tr.children[3].textContent = l.in && l.out ? `${bdToChina(l.in)} – ${bdToChina(l.out, nextDay ? 1 : 0)}` : '—';
+        tr.children[4].textContent = l.brk != null ? `${l.brk} min` : '—';
+        tr.children[5].textContent = fmtH(l.hours);
+        tr.children[6].textContent = l.note || '—';
         tr.querySelector('.src').textContent = l.source === 'report' ? 'Report' : 'Manual';
         const del = tr.querySelector('.del');
         del.setAttribute('aria-label', `Delete entry for ${l.date}`);
@@ -130,17 +150,19 @@
     $('import-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const ta = $('import-text'), msg = $('import-msg');
-      const re = /#SIGMAH-RA\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})\s+([\d.]+)(?:\s*\|\s*(.*))?/g;
+      // #SIGMAH-RA <BD date> <in> <out> <hours> [B<break>m] | <work>   (times are Bangladesh time; older reports have no break)
+      const re = /#SIGMAH-RA\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})\s+([\d.]+)(?:\s+B(\d+)m)?(?:\s*\|\s*(.*))?/g;
       const found = [...ta.value.matchAll(re)];
       if (!found.length) { msg.textContent = 'No report found. Paste the whole message, including the line that starts with #SIGMAH-RA.'; msg.className = 'form-msg err'; ta.focus(); return; }
       let logs = loadLogs(); const added = [];
-      for (const [, date, tin, tout, , note] of found) {
-        const mins = minsBetween(tin, tout);
-        if (mins <= 0) continue;
-        const hours = Math.min(RULES.perDay, Math.round(mins / 6) / 10); // recompute from times, don't trust the hours field
+      for (const [, date, tin, tout, , brkS, note] of found) {
+        const brk = Number(brkS) || 0;
+        const mins = shiftMins(tin, tout) - brk; // recompute from times, minus breaks; don't trust the hours field
+        if (mins <= 0 || shiftMins(tin, tout) > 16 * 60) continue;
+        const hours = Math.min(RULES.perDay, Math.round(mins / 6) / 10);
         logs = logs.filter((l) => !(l.date === date && l.source === 'report'));
-        logs.push({ id: newId(), date, in: tin, out: tout, hours, note: (note || '').trim(), source: 'report' });
-        added.push(`${date} (${fmtH(hours)} h)`);
+        logs.push({ id: newId(), date, in: tin, out: tout, brk, hours, note: (note || '').trim(), source: 'report' });
+        added.push(`${date} (${fmtH(hours)} h${brk ? `, ${brk} min break` : ''})`);
       }
       if (!added.length) { msg.textContent = 'The report’s times don’t make sense (check-out before check-in).'; msg.className = 'form-msg err'; return; }
       saveLogs(logs); ta.value = '';
@@ -171,7 +193,7 @@
 
     // ---------- Monthly evaluation figures from the tracker logs ----------
     $('ev-build').addEventListener('click', () => {
-      const month = monthInput.value, [y, m] = month.split('-').map(Number), today = isoDate(new Date());
+      const month = monthInput.value, [y, m] = month.split('-').map(Number), today = bdToday();
       const logs = loadLogs().filter((l) => l.date.startsWith(month));
       const byDate = {};
       logs.forEach((l) => { byDate[l.date] = (byDate[l.date] || 0) + l.hours; });

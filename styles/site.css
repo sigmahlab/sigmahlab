@@ -64,9 +64,10 @@ main { display: block; min-height: 40vh; }
 .logo-tile::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 8px; height: 3px; border-radius: 2px; background: var(--sg-grad-accent); }
 .brand-text { display: grid; line-height: 1.1; min-width: 0; }
 .brand-name { font: 700 26px/1.05 var(--sg-font-display); letter-spacing: .02em; }
-.brand-tag { margin-top: 4px; font-size: 11px; line-height: 14px; color: rgba(255,255,255,.75); max-width: 270px; }
+.brand-tag { margin-top: 4px; font-size: 10.5px; line-height: 13px; color: rgba(255,255,255,.75); width: 205px; }
 
-.sg-nav > ul { display: flex; align-items: center; gap: 20px; list-style: none; padding: 0; }
+.sg-nav > ul { display: flex; align-items: center; gap: 14px; list-style: none; padding: 0; }
+@media (min-width: 1200px) { .brand { flex: none; } }
 .sg-nav > ul > li { position: relative; }
 .nav-link { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none; color: #fff; font: 600 13px/1 var(--sg-font-body); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }
 .nav-link:hover { color: var(--sg-orange-lite); }
@@ -99,7 +100,7 @@ main { display: block; min-height: 40vh; }
 @media (max-width: 991px) {
   .sg-util { display: none; }
   .menu-btn { display: grid; }
-  .brand-tag { max-width: 210px; font-size: 10.5px; }
+  .brand-tag { width: auto; max-width: 210px; font-size: 10.5px; }
   .sg-nav { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 88vw); padding: 76px 0 24px; overflow-y: auto; background: var(--sg-teal-900); box-shadow: -20px 0 40px rgba(0,0,0,.3); transform: translateX(105%); transition: transform .25s ease; visibility: hidden; }
   .sg-nav.open { transform: none; visibility: visible; }
   .nav-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(5, 15, 22, .5); opacity: 0; visibility: hidden; transition: opacity .2s; }
@@ -120,6 +121,7 @@ main { display: block; min-height: 40vh; }
 }
 @media (max-width: 420px) { .brand-tag { display: none; } }
 body.nav-open { overflow: hidden; }
+body.nav-open .sg-header { z-index: 70; } /* lift the slide-in panel above the scrim */
 
 /* ---------- 3.2 Page banner ---------- */
 .sg-banner { position: relative; display: grid; place-items: center; min-height: 200px; padding: 40px 16px; background-color: var(--sg-teal-900); color: #fff; text-align: center; overflow: hidden; }

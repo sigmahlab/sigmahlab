@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>SIGMAH Research Lab news</title>
+    <link>https://sigmahlab.github.io/sigmahlab/news/</link>
+    <atom:link href="https://sigmahlab.github.io/sigmahlab/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Segmentation, Imaging &amp; Geo-spatial Machine Intelligence for Agriculture and Health</description>
+    <language>en</language>
+    <item>
+      <title>The SIGMAH website is live</title>
+      <link>https://sigmahlab.github.io/sigmahlab/news/2026-11-the-sigmah-website-is-live/</link>
+      <guid isPermaLink="true">https://sigmahlab.github.io/sigmahlab/news/2026-11-the-sigmah-website-is-live/</guid>
+      <pubDate>Sun, 01 Nov 2026 09:00:00 +0600</pubDate>
+      <description>The lab’s new website is live, with a profile page for every member.</description>
+    </item>
+    <item>
+      <title>UNet-MSMamba submitted to ICARC 2027</title>
+      <link>https://sigmahlab.github.io/sigmahlab/news/2026-11-unet-msmamba-submitted-to-icarc-2027/</link>
+      <guid isPermaLink="true">https://sigmahlab.github.io/sigmahlab/news/2026-11-unet-msmamba-submitted-to-icarc-2027/</guid>
+      <pubDate>Sun, 01 Nov 2026 09:00:00 +0600</pubDate>
+      <description>Our remote sensing segmentation paper has been submitted to ICARC 2027.</description>
+    </item>
+    <item>
+      <title>Camera-ready paper submitted to ICCIT 2026</title>
+      <link>https://sigmahlab.github.io/sigmahlab/news/2026-11-camera-ready-paper-submitted-to-iccit-2026/</link>
+      <guid isPermaLink="true">https://sigmahlab.github.io/sigmahlab/news/2026-11-camera-ready-paper-submitted-to-iccit-2026/</guid>
+      <pubDate>Sun, 01 Nov 2026 09:00:00 +0600</pubDate>
+      <description>We submitted the camera-ready version of our cardiovascular risk paper to ICCIT 2026.</description>
+    </item>
+    <item>
+      <title>Paper published at ICCIT 2025</title>
+      <link>https://sigmahlab.github.io/sigmahlab/news/2025-12-paper-published-at-iccit-2025/</link>
+      <guid isPermaLink="true">https://sigmahlab.github.io/sigmahlab/news/2025-12-paper-published-at-iccit-2025/</guid>
+      <pubDate>Mon, 01 Dec 2025 09:00:00 +0600</pubDate>
+      <description>Our instance segmentation paper for autonomous driving was published at ICCIT 2025.</description>
+    </item>
+  </channel>
+</rss>

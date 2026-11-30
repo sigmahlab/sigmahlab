@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /sigmahlab/dashboard/
+Sitemap: https://sigmahlab.github.io/sigmahlab/sitemap.xml

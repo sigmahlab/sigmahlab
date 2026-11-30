@@ -733,9 +733,14 @@
         <label class="wide">About you and what you want to work on${REQ}<textarea name="about" rows="5" required aria-required="true"></textarea></label>
 
         <fieldset class="wide tick-box" id="resp-box" hidden>
-          <legend>Job responsibilities: <span id="resp-role"></span></legend>
-          <p class="small muted">Read each one carefully and tick it to accept.</p>
-          <ul class="tick-list" id="resp-list"></ul>
+          <legend>Job Responsibilities${REQ}</legend>
+          <details class="terms-acc resp-acc" id="resp-acc">
+            <summary>${icon('check')}<span>Read the job responsibilities for <b id="resp-role"></b></span><b class="resp-pill" id="resp-pill"></b>${icon('chev', 'ico chev')}</summary>
+            <div class="resp-body">
+              <p class="small muted">Read each one carefully and tick it to accept. All of them must be ticked.</p>
+              <ul class="tick-list" id="resp-list"></ul>
+            </div>
+          </details>
           <p class="small" id="resp-count"></p>
         </fieldset>
 
@@ -869,6 +874,7 @@
       if (!r) { respList.innerHTML = ''; return update(); }
       main.querySelector('#resp-role').textContent = r.role;
       respList.innerHTML = r.responsibilities.map((t, i) => `<li><label class="check"><input type="checkbox" name="resp" value="${i}"> <span>${esc(t)}</span></label></li>`).join('');
+      main.querySelector('#resp-acc').open = false; // a new role starts closed, with nothing ticked
       update();
     }
     // Terms: unlock the tick box only after the whole text has been scrolled through
@@ -891,14 +897,17 @@
       const left = [];
       const rc = respChecks();
       if (!f.elements.role.value) left.push('choose a role');
-      else if (rc.some((c) => !c.checked)) left.push(`tick all ${rc.length} responsibilities`);
+      else if (rc.some((c) => !c.checked)) left.push(`open the job responsibilities and tick all ${rc.length}`);
       if (!tCheck.checked) left.push(tCheck.disabled ? (tAcc.open ? 'read the terms to the end and tick the box' : 'open the terms, read them to the end and tick the box') : 'tick the terms box');
       return left;
     }
     function update() {
       const rc = respChecks(), n = rc.filter((c) => c.checked).length;
-      respCount.textContent = rc.length ? `${n} of ${rc.length} ticked` : '';
-      respCount.className = 'small' + (rc.length && n === rc.length ? ' form-msg ok' : ' muted');
+      const all = rc.length && n === rc.length;
+      respCount.textContent = !rc.length ? '' : all ? `All ${rc.length} responsibilities ticked.` : `${n} of ${rc.length} ticked. Open the list above and tick every responsibility.`;
+      respCount.className = 'small' + (all ? ' form-msg ok' : ' muted');
+      const pill = main.querySelector('#resp-pill');
+      pill.textContent = rc.length ? `${n}/${rc.length}` : ''; pill.classList.toggle('done', !!all);
       const ready = !missing().length;
       btn.setAttribute('aria-disabled', String(!ready));
       btn.classList.toggle('btn-locked', !ready);
@@ -954,7 +963,12 @@
       if (!cv) { cvErr(`Please upload your Academic CV or Resume (PDF, DOC or DOCX, up to ${CV_MB} MB).`); msg.textContent = 'Please upload your Academic CV or Resume.'; msg.className = 'form-msg err'; main.querySelector('#cv-drop label').focus(); cvDrop.scrollIntoView({ block: 'center' }); return; }
       if (!f.elements.about.value.trim()) return stop(f.elements.about, 'Tell us a little about yourself and what you want to work on.');
       const left = missing();
-      if (left.length) { msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err'; return; }
+      if (left.length) {
+        msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err';
+        const ra = main.querySelector('#resp-acc');
+        if (respChecks().some((c) => !c.checked)) { ra.open = true; ra.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }
+        return;
+      }
       const v = (n) => {
         if (n === 'phone') return phoneValue();
         if (n === 'topics') return picked.map((c) => c.value).concat(f.elements.topic_other.value.trim() ? [`Other: ${f.elements.topic_other.value.trim()}`] : []).join('; ');

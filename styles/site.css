@@ -421,6 +421,12 @@ input[type="file"].sr-only:focus-visible + * , label.btn:focus-within { box-shad
 .terms-acc[open] > summary { border-bottom: 1px solid var(--sg-line); border-radius: 8px 8px 0 0; }
 .terms-acc[open] > summary .chev { transform: rotate(180deg); }
 .terms-acc .terms-box { border: 0; border-radius: 0 0 8px 8px; }
+.resp-acc > summary b#resp-role { color: var(--sg-heading); }
+.resp-body { display: grid; gap: 10px; padding: 12px 14px 14px; }
+.resp-pill { padding: 3px 10px; border-radius: 999px; background: var(--sg-grey-wash); color: var(--sg-grey); font-size: 12px; font-weight: 700; }
+.resp-pill:empty { display: none; }
+.resp-pill.done { background: var(--sg-green); color: #fff; }
+:root[data-theme="dark"] .resp-pill.done { color: #0B161D; }
 .terms-box h4 { margin: 4px 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--sg-heading); }
 .terms-box h4 + p { margin-bottom: 8px; }
 .terms-box ol + h4 { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--sg-line); }

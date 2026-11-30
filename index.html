@@ -159,6 +159,14 @@
     .pub:last-child { border-bottom: 1px solid var(--line); }
     .pub-venue { font-weight: 600; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
     .pub h4 { margin: 0; font: 500 1.375rem/1.25 var(--font-display); letter-spacing: -0.01em; }
+    .projects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); }
+    @media (max-width: 960px) { .projects { grid-template-columns: 1fr; } }
+    .project { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
+    .project-ico { width: 40px; height: 40px; padding: 8px; border-radius: var(--r-md); background: var(--accent-wash); color: var(--accent); }
+    .project h3 { margin-top: var(--s2); font-size: 1.375rem; line-height: 1.2; }
+    .project > p { color: var(--ink-muted); font-size: 0.9375rem; }
+    .project-foot { margin-top: auto; padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); font-size: 0.875rem; color: var(--ink-muted); }
+    .project-foot .badge { margin-top: 0; }
     .pub-group { max-width: 900px; }
     .pub-group + .pub-group { margin-top: var(--s7); }
     .pub-cat { font-size: 1.5rem; margin-bottom: var(--s3); }
@@ -386,7 +394,7 @@
         <div class="nav-links">
           <a href="#research" data-go="home">Research</a>
           <a href="#publications" data-go="home">Publications</a>
-          <button type="button" data-info="projects"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>Projects</button>
+          <a href="#projects" data-go="home">Projects</a>
           <button type="button" data-info="notice"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notice</button>
           <button type="button" data-info="blog"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Blog</button>
           <button type="button" data-info="news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg>News</button>
@@ -461,7 +469,48 @@
         </div>
       </section>
 
-      <section class="section" id="publications" aria-labelledby="pubs-title">
+      <section class="section" id="projects" aria-labelledby="projects-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="projects-title">Projects</h2>
+            <p>What we are building right now. Each project has a paper behind it; see Publications for where it stands.</p>
+          </div>
+          <ul class="projects">
+            <li class="project">
+              <svg class="project-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-1.5-5h-11z"/><path d="M7 12l1.5-4h7L17 12"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg>
+              <h3>Instance segmentation for autonomous driving</h3>
+              <p>A composite dual-attention Transformer that finds and separates each object in a street scene, using query-based instance segmentation.</p>
+              <ul class="skills" aria-label="Methods"><li>Transformers</li><li>Dual attention</li><li>Instance segmentation</li></ul>
+              <div class="project-foot">
+                <span>Paper · ICCIT 2025</span>
+                <span class="badge b-green">Published</span>
+              </div>
+            </li>
+            <li class="project">
+              <svg class="project-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M8 11h2l1-2 2 4 1-2h2"/></svg>
+              <h3>Calibrated cardiovascular risk prediction</h3>
+              <p>Compact machine learning models that predict cardiovascular disease, stay well calibrated and report how uncertain each prediction is.</p>
+              <ul class="skills" aria-label="Methods"><li>Calibration</li><li>Uncertainty</li><li>Compact models</li></ul>
+              <div class="project-foot">
+                <span>Paper · ICCIT 2026</span>
+                <span class="badge b-blue">Camera Ready Submitted</span>
+              </div>
+            </li>
+            <li class="project">
+              <svg class="project-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l5 2 6-2 5 2v14l-5-2-6 2-5-2z"/><path d="M9 6v14M15 4v14"/></svg>
+              <h3>UNet-MSMamba for remote sensing</h3>
+              <p>A UNet-style model that brings DINOv3 features together with multi-scale Mamba to segment land and features in remote sensing images.</p>
+              <ul class="skills" aria-label="Methods"><li>DINOv3</li><li>Mamba</li><li>UNet</li><li>Semantic segmentation</li></ul>
+              <div class="project-foot">
+                <span>Paper · ICARC 2027</span>
+                <span class="badge b-red">Submitted</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section band-paper" id="publications" aria-labelledby="pubs-title">
         <div class="wrap">
           <div class="section-head">
             <h2 id="pubs-title">Publications</h2>
@@ -511,7 +560,7 @@
         </div>
       </section>
 
-      <section class="section band-paper" id="join" aria-labelledby="join-title">
+      <section class="section" id="join" aria-labelledby="join-title">
         <div class="wrap contact-grid">
           <div>
             <h2 id="join-title">Work with us</h2>
@@ -810,6 +859,7 @@
           <h2>This site</h2>
           <ul>
             <li><a href="#research" data-go="home">Research</a></li>
+            <li><a href="#projects" data-go="home">Projects</a></li>
             <li><a href="#publications" data-go="home">Publications</a></li>
             <li><a href="#team" data-go="team">Team members</a></li>
           </ul>
@@ -882,7 +932,7 @@
 
     // ---------- Dialogs ----------
     document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
-    const INFO = { projects: ['Projects', 'Project pages are coming soon. Until then, see our papers under Publications.'], notice: ['Notice', 'No new notices at this time.'], blog: ['Blog', 'Blog coming soon.'], news: ['News', 'No news yet. Check back soon.'] };
+    const INFO = { notice: ['Notice', 'No new notices at this time.'], blog: ['Blog', 'Blog coming soon.'], news: ['News', 'No news yet. Check back soon.'] };
     document.querySelectorAll('[data-info]').forEach((b) => b.addEventListener('click', () => {
       const [t, body] = INFO[b.dataset.info];
       $('info-title').textContent = t; $('info-body').textContent = body;

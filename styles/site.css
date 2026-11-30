@@ -535,7 +535,7 @@ blockquote.pull { margin: 28px 0; padding: 8px 0 8px 24px; border-left: 4px soli
 .ring .small { font: 400 12px var(--sg-font-body); fill: var(--sg-muted); }
 .day-form { margin-top: 24px; display: grid; gap: 12px; }
 .day-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.report { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--sg-bg-soft); border: 1px dashed var(--sg-teal-300); font: 400 14px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.report { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--sg-bg-soft); border: 1px dashed var(--sg-teal-300); font: 400 14px/1.6 var(--sg-font-body); font-variant-numeric: tabular-nums; white-space: pre-wrap; word-break: break-word; }
 .steps-mini { margin: 16px 0 0; padding-left: 1.25em; color: var(--sg-muted); font-size: 15px; display: grid; gap: 4px; }
 .edit-times { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
 @media (max-width: 767px) {

@@ -148,8 +148,20 @@ def main():
         ("achievements", "Achievements", "Milestones of SIGMAH Research Lab, including papers at ICCIT 2025 and ICCIT 2026."),
         ("why", "Why SIGMAH", "Six reasons to do your research at SIGMAH Research Lab."),
     ]
+    # Same rules as SG.aboutAvail in js/layout.js: a page with no data is hidden (and left out of the sitemap)
+    about, ach = load("about"), load("achievements")
+    filled = [p for p in people["people"] if not p.get("vacant")]
+    avail = {
+        "vision": bool(about.get("vision", {}).get("statement")),
+        "director": bool(about.get("director", {}).get("message")) and any(p["group"] == "director" for p in filled),
+        "ethics": any(p.get("committee_role") for p in filled),
+        "administration": any(p.get("admin_roles") for p in filled),
+        "achievements": bool(ach.get("items")),
+        "why": bool(about.get("why")),
+    }
     for key, t, d in about_pages:
-        page(f"about/{key}/", page=key, nav="about", sub=key, title=t, banner=t, crumbs="About|about/", desc=d)
+        page(f"about/{key}/", page=key, nav="about", sub=key, title=t, banner=t, crumbs="About|about/", desc=d,
+             noindex=not avail[key])
     page("people/", page="people", title="People", banner="People", soft=True,
          desc="Meet the people of SIGMAH Research Lab: advisors, researchers, research assistants, interns and Team HAVEN.")
     page("publications/", page="publications", title="Publications", banner="Publications", soft=True,

@@ -1,51 +1,64 @@
-# Sigmah Research Lab
+# SIGMAH Research Lab website
 
-One-page site for the lab: research areas, publications, team (including Team HAVEN volunteers), and member/admin views.
+Static site (plain HTML, CSS and JavaScript) for SIGMAH Research Lab, hosted on GitHub Pages.
 
 - **Live:** https://sigmahlab.github.io/sigmahlab/
-- **Accent:** indigo `#3D3A8F`
+- **Brand:** dark teal bars, navy logo tile, Playfair Display titles, Inter text, orange → teal accent (`styles/tokens.css`).
 
-## Pages
+## How it is put together
 
-The site is one file with page routes: About (`#/`), Research (`#/research`), Publications (`#/publications`), People (`#/people`), News (`#/news`), Opportunities (`#/opportunities`). Light/dark theme toggle in the top bar.
+| Folder / file | What it holds |
+| --- | --- |
+| `data/*.json` | **All content.** Edit these to change the site (works straight from GitHub's editor). |
+| `styles/tokens.css` | Colours, fonts, sizes, light and dark theme. |
+| `styles/site.css` | Shared components: header, banner, section heading, cards, buttons, footer, dashboard. |
+| `js/layout.js` | Adds the header (with the About menu), page banner, footer, Notice/Blog popups, login and theme switch to every page. |
+| `js/pages.js` | Builds each page's content from `data/*.json`. Empty sections are not shown. |
+| `js/dashboard.js` | Member / RA / Admin dashboards (`dashboard/`). |
+| `tools/build.py` | Writes every page's HTML from one template, plus `sitemap.xml`, `robots.txt` and `feed.xml`. |
+| `tools/make_images.py` | Makes the share card (`assets/og-card.png`) and favicons. |
 
-- **Publications:** edit the `PUBS` list near the top of the script in `index.html` (`cat` journal/conference, `year`, `abbr`, `title`, `venue`, `status`: published / accepted / camera / review / submitted). The About page and Publications page both read it.
-- **News:** edit the `NEWS` list in the same place. About shows the latest three.
+Pages: Home, About (About SIGMAH, Vision & Mission, Director's Message, Ethics Committee, Lab Administration, Achievements, Why SIGMAH), People and a profile for each person, Publications, Projects, Research Areas and a page for each area, News and a page for each post, Join Us, Training, Contact, Dashboard.
 
-## Privacy
+Old links from the one-page site (`#/research`, `#team` and so on) forward to the new pages.
 
-The team is on its own view (`#team`, linked from the footer and "Work with us"), not on the home page. It shows only name, role, university, skills and GitHub link for each person. No personal emails, phone numbers or chat IDs go on the site; the only address shown is the lab's own `sigmahresearchlab@outlook.com`.
+## Editing content
 
-## Member profiles
+Each data file starts with a `$comment` that explains its fields.
 
-Every member has a personal profile page at `people/<id>/` (for example `https://sigmahlab.github.io/sigmahlab/people/abdullah-al-bary-voban/`) that they can share as a portfolio. The Team page and all profiles read the same file, `assets/people.json`.
+- **Contact details, socials, tagline** → `data/site.json`. The header, footer and Contact page read only from here. Empty values are hidden. Add `whatsapp`/`phone` as a full international number to show a working WhatsApp/phone link. Put a Formspree URL in `contact_form_endpoint` to send the Contact form directly; while it is empty the form opens the visitor's email app.
+- **People** → `data/people.json`. Groups: director, advisor, supervisor, lead, researcher, coordinator, hr, ra, intern, haven, alumni. A missing photo shows initials. `email` and profile links show only when filled. The six leadership roles are placeholders (`"vacant": true`): fill in the person and remove `vacant`.
+  - `committee_role` (head / member) fills the **Ethics Committee** page; `admin_roles` (e.g. "Web Admin") fills **Lab Administration**; a person with group `director` plus `about.json → director.message` fills **Director's Message**. Until then those pages stay hidden.
+- **Publications** → `data/publications.json`. Author names are **not** shown on the site. Status colours: red Submitted, yellow Under Review, blue Camera Ready Submitted, green Accepted/Published. DOI, PDF and BibTeX buttons appear only when filled.
+- **Research areas** → `data/areas.json`. Each area's address is made from its name.
+- **Projects, Join Us roles, Training, Achievements, News** → `projects.json`, `positions.json`, `training.json`, `achievements.json`, `news.json`. An Apply button appears only on open roles.
+- **About text** → `data/about.json`.
 
-- **Edit a profile:** change that person's entry in `assets/people.json` (bio, department, skills, links, progress). Can be done right on GitHub; no rebuild needed.
-- **Links:** `github` (username), `linkedin` (the part after `linkedin.com/in/`), `orcid` (`0000-0000-0000-0000`), `scholar` (the `user=` value from the Scholar URL), `researchgate` (the name after `researchgate.net/profile/`). Leave `null` to hide.
-- **Work progress:** add items like `{ "title": "Thesis chapter 2", "percent": 40, "note": "Draft in review", "updated": "2026-12-05" }`. 100% shows green.
-- **Photo:** put an image in `assets/people/` and set `"photo": "assets/people/<file>.jpg"`.
-- **Add a member:** add an entry, then run `python3 tools/make_profiles.py` to create their page.
-- **Roles (`group`):** `advisor` (Lab Advisor), `supervisor` (Supervisor), `lead` (Lead Researcher), `researcher` (Researcher), `coordinator` (Research Coordinator), `hr` (Lab HR), `lab` (Research Assistants & Interns), `haven` (Team HAVEN). The six leadership roles each have a placeholder entry (`"vacant": true`, e.g. `people/lab-advisor/`). To assign one, edit that entry: put in the person's name and details and set `"vacant": false`. Its profile address stays the same unless you change the `id` (then rerun `tools/make_profiles.py`).
-- Public info only: never add emails, phone numbers or chat IDs.
+**After adding or renaming a person, research area or news post**, run:
+
+```bash
+python3 tools/build.py
+```
+
+It creates the new page (and removes pages for entries you deleted). Text-only edits need no rebuild.
 
 ## RA daily attendance (Anita)
 
-1. Anita logs in with **Member Login** and the RA passcode. Her view has **Check in**, a live timer, and a ring toward today's 5 h.
+1. Anita logs in with **Member Login** and the RA passcode; the Dashboard shows **Check in**, a live timer and a ring toward today's 5 h.
 2. At the end of the day she writes what she worked on and taps **Check out**. The page builds a short daily report.
-3. She sends it with **Send on WhatsApp** (she picks the admin's chat) or **Copy report**.
-4. The admin pastes it into **Admin Dashboard → Add Anita's daily report**. Hours are recomputed from the check-in/out times (capped at 5 h/day), and the attendance calendar marks the day present.
+3. She sends it with **Send on WhatsApp** or **Copy report**.
+4. The admin logs in with **Admin Login** and pastes it into **Add Anita's daily report**. Hours are recomputed from the times (capped at 5 h/day) and the attendance calendar marks the day present.
 
-Each browser keeps its own data, which is why the report step exists: it carries the day from Anita's phone to the admin's browser.
+Rules: Sunday–Wednesday, 5 h/day, 80 h minimum and 100 h maximum a month. The hourly rate is entered by the admin and is stored only in the admin's browser.
 
 ## Member / Admin login
 
-The login is **client-side only** (passcode hashes in the page, session in `localStorage`). It keeps casual visitors out of the dashboard views but is not real security: anyone who reads the page code can open them. Nothing private is stored in the code.
+Client-side only (passcode hashes in `js/layout.js`, session in `localStorage`). It keeps casual visitors out of the dashboards but is **not real security**. Nothing private is stored in the code; tracker data never leaves the browser. To change a passcode, replace its SHA-256 hash in `HASH` (`printf %s 'new-code' | sha256sum`).
 
-- The RA Work Tracker keeps logged hours and the hourly rate **only in the admin's browser** (`localStorage`). They are never published and don't sync between devices.
-- To change a passcode, replace its SHA-256 hash in `HASH` in `index.html` (`printf %s 'new-code' | sha256sum`).
-
-## Preview
+## Preview locally
 
 ```bash
 python3 -m http.server 8769
 ```
+
+Then open http://127.0.0.1:8769/.

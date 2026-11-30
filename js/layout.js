@@ -66,7 +66,7 @@
     S('facebook', '<path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V4.4a22 22 0 0 0-2.5-.1c-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8z"/>', true),
     S('youtube', '<path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.6 2.6 0 0 0-1.8 1.8A27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/>', true),
     S('orcid', '<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM8.9 17H7.3V9.3h1.6zm-.8-8.9a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM14 17h-3.5V9.3H14c2.8 0 4.1 2 4.1 3.9 0 2-1.5 3.8-4.1 3.8zm-.1-6.4h-1.8v5h1.8c1.9 0 2.6-1.4 2.6-2.5 0-1.3-.8-2.5-2.6-2.5z"/>', true),
-    S('rg', '<text x="12" y="16.5" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="700" fill="currentColor">R<tspan font-size="8" dy="-4">G</tspan></text>', true),
+    S('rg', '<text x="12" y="16.5" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="12" font-weight="700" fill="currentColor">R<tspan font-size="8" dy="-4">G</tspan></text>', true),
     S('sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
     S('moon', '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
     S('menu', '<path d="M4 7h16M4 12h16M4 17h16"/>'),

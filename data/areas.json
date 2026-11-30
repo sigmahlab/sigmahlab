@@ -1,12 +1,22 @@
 {
-  "$comment": "Research areas. The page address is made from the name automatically (\"Health AI\" -> research/health-ai/); after adding or renaming an area run: python3 tools/build.py. icon: a name from the icon set in js/layout.js (scan, heart, globe, leaf, pulse, cpu, layers ...). lead: a person id from people.json, or \"\".",
+  "$comment": "Research areas. The page address is made from the name automatically (\"Health AI\" -> research/health-ai/); after adding or renaming an area run: python3 tools/build.py. icon: a name from the icon set in js/layout.js (scan, heart, globe, leaf, pulse, cpu, layers ...). lead: a person id from people.json, or \"\". topics: current research topics; they show on the area page and, grouped under group_label (or the area name), in the 'Research topic' list of the application form.",
   "items": [
     {
       "name": "Image Segmentation",
+      "group_label": "Computer Vision & Segmentation",
       "icon": "scan",
       "colour": "#1F8A8C",
       "description": "Finding objects and fine structures in images: blood vessels in medical scans, land features in satellite imagery and each object in a street scene for autonomous driving.",
-      "topics": ["Semantic segmentation", "Instance segmentation", "Transformers", "Mamba and state-space models", "DINOv3 features"],
+      "topics": [
+        "Vision foundation models (DINOv3, SAM 2) for dense prediction",
+        "Mamba / state-space model backbones for segmentation",
+        "Promptable and open-vocabulary segmentation",
+        "Query-based instance and panoptic segmentation with Transformers",
+        "Vision–language models and multimodal LLMs for scene understanding",
+        "3D vision: Gaussian Splatting and neural radiance fields",
+        "Video object segmentation and tracking",
+        "Autonomous-driving perception: BEV and occupancy prediction"
+      ],
       "lead": ""
     },
     {
@@ -14,7 +24,16 @@
       "icon": "heart",
       "colour": "#C8553D",
       "description": "Models that read medical scans and find small, thin structures such as blood vessels, where a few missed pixels can change what a clinician sees.",
-      "topics": ["Medical image segmentation", "Vessel segmentation", "Uncertainty in imaging"],
+      "topics": [
+        "Medical foundation models (MedSAM and promptable segmentation)",
+        "Vessel and thin-structure segmentation with topology-aware losses",
+        "Vision–language models for radiology report generation",
+        "Diffusion models for medical image synthesis and reconstruction",
+        "Self-supervised pre-training on unlabelled scans",
+        "Computational pathology on whole-slide images",
+        "Federated learning across hospitals",
+        "Uncertainty and failure detection in clinical segmentation"
+      ],
       "lead": ""
     },
     {
@@ -22,7 +41,13 @@
       "icon": "globe",
       "colour": "#3A6EA5",
       "description": "Segmenting land cover and features in satellite and aerial images, with multi-scale models that handle both wide areas and fine detail.",
-      "topics": ["Remote sensing segmentation", "Land cover", "Multi-scale models"],
+      "topics": [
+        "Geospatial foundation models (Prithvi, SatMAE)",
+        "Multispectral and SAR image segmentation",
+        "Change detection from satellite image time series",
+        "Land-cover mapping with weak and noisy labels",
+        "Flood and disaster mapping from satellite imagery"
+      ],
       "lead": ""
     },
     {
@@ -30,7 +55,12 @@
       "icon": "leaf",
       "colour": "#5B8C3A",
       "description": "A growing area for the lab: bringing our segmentation and remote sensing work to fields and crops.",
-      "topics": ["Field mapping", "Crop monitoring"],
+      "topics": [
+        "Crop disease detection from field and drone images",
+        "Crop yield prediction from satellite time series",
+        "Weed and plant segmentation for precision spraying",
+        "Field boundary delineation from satellite imagery"
+      ],
       "lead": ""
     },
     {
@@ -38,7 +68,14 @@
       "icon": "pulse",
       "colour": "#B5487A",
       "description": "Clinical risk prediction, such as cardiovascular disease risk, with models that are calibrated and report their uncertainty instead of a single confident score.",
-      "topics": ["Risk prediction", "Calibration", "Uncertainty", "Compact models"],
+      "topics": [
+        "Calibrated clinical risk prediction (cardiovascular disease)",
+        "Conformal prediction for trustworthy clinical decisions",
+        "Large language models for clinical text and medical Q&A",
+        "ECG and wearable-sensor signal analysis",
+        "Fairness and bias auditing of health AI models",
+        "Explainable AI for clinical decision support"
+      ],
       "lead": ""
     },
     {
@@ -46,7 +83,13 @@
       "icon": "cpu",
       "colour": "#C77A2E",
       "description": "Compact models and architecture search, so good results don’t depend on the largest possible network.",
-      "topics": ["Compact models", "Neural architecture search"],
+      "topics": [
+        "Neural architecture search (NAS)",
+        "Quantization, pruning and knowledge distillation",
+        "Parameter-efficient fine-tuning (LoRA, adapters) of foundation models",
+        "Efficient vision transformers and Mamba models for edge devices",
+        "On-device / TinyML inference"
+      ],
       "lead": ""
     }
   ]

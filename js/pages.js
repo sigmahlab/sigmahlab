@@ -553,18 +553,25 @@
   // ---------- Member registration / application form ----------
   /* Nationality list: data/nationalities.json (built from the open mledoze/countries dataset, ODbL);
      if it can't be loaded, the browser's own list of country names (Intl.DisplayNames) is used instead. */
-  async function loadNationalities(sel, note) {
+  async function loadNationalities(sel, note, codeSel) {
     const fill = (items, src) => {
       sel.innerHTML = '<option value="">Select your nationality</option>' +
-        items.map((x) => `<option value="${esc(x.value)}">${esc(x.text)}</option>`).join('') + '<option value="Other / Stateless">Other / Stateless</option>';
+        items.map((x) => `<option value="${esc(x.value)}"${x.code ? ` data-code="${esc(x.code)}"` : ''}>${esc(x.text)}</option>`).join('') + '<option value="Other / Stateless">Other / Stateless</option>';
       sel.disabled = false;
       note.textContent = src;
     };
     try {
-      const items = (await data('nationalities')).items.map((c) => ({
-        value: `${c.nationality} (${c.country})`, text: `${c.flag ? c.flag + '  ' : ''}${c.nationality} (${c.country})` }));
+      const list = (await data('nationalities')).items;
+      const items = list.map((c) => ({
+        value: `${c.nationality} (${c.country})`, code: c.code, text: `${c.flag ? c.flag + '  ' : ''}${c.nationality} (${c.country})` }));
       if (items.length < 100) throw new Error('short list');
       fill(items, '');
+      // Country calling codes for the phone field, from the same dataset; Bangladesh (+880) first by default
+      if (codeSel) {
+        const withDial = list.filter((c) => c.dial).sort((a, b) => a.country.localeCompare(b.country));
+        codeSel.innerHTML = withDial.map((c) => `<option value="${esc(c.code)}" data-dial="${esc(c.dial)}"${c.code === 'BD' ? ' selected' : ''}>${esc(`${c.flag} ${c.dial}  ${c.country}`)}</option>`).join('');
+        codeSel.disabled = false;
+      }
     } catch (err) {
       const dn = new Intl.DisplayNames(['en'], { type: 'region' });
       const skip = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA', 'CQ']);
@@ -576,6 +583,7 @@
         if (name && name !== code && !skip.has(code) && !/Unknown/.test(name)) items.push({ value: name, text: name });
       }
       fill(items.sort((x, y) => x.value.localeCompare(y.value)), 'Showing country names (the nationality list could not be loaded).');
+      if (codeSel) { codeSel.innerHTML = '<option value="" data-dial="">Code</option>'; codeSel.disabled = false; codeSel.closest('.phone-field').querySelector('input').placeholder = '+880 1XXXXXXXXX (with country code)'; }
     }
   }
   /* Photo: cropped to a centred square and resized to 600 × 600 JPEG in the browser. */
@@ -618,13 +626,21 @@
         </div>
         <label>Full name<input name="name" autocomplete="name" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" required></label>
-        <label>Phone / WhatsApp <small>(optional)</small><input name="phone" type="tel" autocomplete="tel" placeholder="+880…"></label>
+        <div class="phone-field" role="group" aria-labelledby="phone-lbl">
+          <span class="lbl" id="phone-lbl">Phone / WhatsApp <small>(optional)</small></span>
+          <div class="phone-row">
+            <select name="phone_code" aria-label="Country code" disabled><option>Loading…</option></select>
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="1XXXXXXXXX" aria-label="Phone number">
+          </div>
+        </div>
         <label>Nationality<select name="nationality" required disabled><option value="">Loading nationalities…</option></select><small class="muted" id="nat-note"></small></label>
         <label>University / Institution<input name="institution" autocomplete="organization" required></label>
         <label>Department <small>(optional)</small><input name="department"></label>
         <label>Current status<select name="status">${opt(['Undergraduate student', 'Master’s student', 'PhD student', 'Graduate', 'Researcher / Faculty', 'Industry', 'Other'])}</select></label>
         <label>Apply for<select name="role" required><option value="">Choose a role</option>${opt(roles.map((r) => r.role), wanted)}</select></label>
-        <label class="wide">Research area<select name="area">${opt(areas.map((a) => a.name).concat('Not sure yet'))}</select></label>
+        <label class="wide">Research topic<select name="area"><option value="">Choose the topic you want to work on</option>${areas.map((a) =>
+          `<optgroup label="${esc(a.group_label || a.name)}">${(a.topics || []).map((t) => `<option value="${esc(`${a.group_label || a.name}: ${t}`)}">${esc(t)}</option>`).join('')}</optgroup>`).join('')}
+          <optgroup label="Other"><option>Not sure yet</option><option>Another topic (I describe it below)</option></optgroup></select></label>
         <label>GitHub <small>(optional)</small><input name="github" placeholder="username or link"></label>
         <label>LinkedIn / Scholar / ORCID <small>(optional)</small><input name="profile" placeholder="link"></label>
         <label class="wide">CV link <small>(optional)</small><input name="cv" type="url" placeholder="https://…"></label>
@@ -655,7 +671,26 @@
       </form></div>`);
 
     const f = main.querySelector('#reg-form'), msg = main.querySelector('#reg-msg'), btn = main.querySelector('#apply-btn');
-    loadNationalities(f.elements.nationality, main.querySelector('#nat-note'));
+    const codeSel = f.elements.phone_code;
+    loadNationalities(f.elements.nationality, main.querySelector('#nat-note'), codeSel);
+    // The country code follows the chosen nationality until the applicant picks a code themselves
+    let codeTouched = false;
+    codeSel.addEventListener('change', () => { codeTouched = true; });
+    f.elements.nationality.addEventListener('change', () => {
+      const c = f.elements.nationality.selectedOptions[0];
+      if (!codeTouched && c && c.dataset.code && codeSel.querySelector(`option[value="${c.dataset.code}"]`)) codeSel.value = c.dataset.code;
+    });
+    const phoneValue = () => {
+      const raw = f.elements.phone.value.trim();
+      if (!raw) return '';
+      if (raw.startsWith('+')) return raw.replace(/[^\d+]/g, ''); // already a full international number
+      const dial = (codeSel.selectedOptions[0] && codeSel.selectedOptions[0].dataset.dial) || '';
+      return `${dial} ${raw.replace(/[^\d]/g, '').replace(/^0+/, '')}`.trim(); // drop the national leading 0
+    };
+    const phoneOk = () => {
+      const digits = f.elements.phone.value.replace(/[^\d]/g, '');
+      return !f.elements.phone.value.trim() || (digits.length >= 6 && digits.length <= 15);
+    };
 
     // Photo upload with preview
     let photo = null;
@@ -728,12 +763,17 @@
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!checkForm(f, ['name', 'email', 'nationality', 'institution', 'about'], msg)) return;
+      if (!phoneOk()) {
+        f.elements.phone.setAttribute('aria-invalid', 'true'); f.elements.phone.focus();
+        msg.textContent = 'Enter a phone number of 6 to 15 digits, or leave it empty.'; msg.className = 'form-msg err'; return;
+      }
+      f.elements.phone.removeAttribute('aria-invalid');
       const left = missing();
       if (left.length) { msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err'; return; }
-      const v = (n) => f.elements[n].value.trim();
+      const v = (n) => (n === 'phone' ? phoneValue() : f.elements[n].value.trim());
       const role = roles.find((x) => x.role === v('role'));
       const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Nationality', 'nationality'], ['Institution', 'institution'],
-        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research area', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['CV', 'cv'], ['About', 'about']];
+        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['CV', 'cv'], ['About', 'about']];
       const accepted = `Accepted all ${role.responsibilities.length} responsibilities for ${role.role}`;
       const agreed = `Agreed to the Terms & Conditions (version ${terms.version})`;
       const photoName = `photo-${slugify(v('name')) || 'applicant'}.jpg`;

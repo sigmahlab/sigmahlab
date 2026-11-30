@@ -420,6 +420,14 @@ input[type="file"].sr-only:focus-visible + * , label.btn:focus-within { box-shad
 @media (max-width: 991px) { .apply-layout { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .photo-up { grid-template-columns: 72px 1fr; } .ph-preview { width: 72px; height: 72px; } }
 
+.phone-field { display: grid; gap: 6px; min-width: 0; }
+.phone-field .lbl { font-size: 14px; font-weight: 600; color: var(--sg-heading); }
+.phone-field .lbl small { font-weight: 400; color: var(--sg-muted); }
+.phone-row { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); }
+.phone-row select { border-radius: 8px 0 0 8px; border-right: 0; padding-right: 4px; background-color: var(--sg-bg-soft); text-overflow: ellipsis; }
+.phone-row input { border-radius: 0 8px 8px 0; }
+.phone-row select:focus, .phone-row input:focus { position: relative; z-index: 1; }
+
 /* Contact */
 .contact-card { display: grid; gap: 18px; }
 .contact-list { display: grid; gap: 16px; padding: 0; list-style: none; }

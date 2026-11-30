@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/nationalities.json (nationality, country, flag) for the application form.
+"""Build data/nationalities.json (nationality, country, ISO code, dialling code, flag) for the application form.
 
 Source: the open mledoze/countries dataset (https://github.com/mledoze/countries),
 licensed under the ODC Open Database License (ODbL). To refresh:
@@ -21,7 +21,10 @@ for c in src:
     if key in seen:
         continue
     seen.add(key)
-    items.append({"nationality": dem, "country": country, "flag": c.get("flag", "")})
+    idd = c.get("idd") or {}
+    root, suf = idd.get("root") or "", idd.get("suffixes") or []
+    dial = root + suf[0] if root and len(suf) == 1 else root  # e.g. +880; shared codes like +1 stay as the root
+    items.append({"nationality": dem, "country": country, "code": c.get("cca2", ""), "dial": dial, "flag": c.get("flag", "")})
 items.sort(key=lambda x: (x["nationality"].lower(), x["country"].lower()))
 out = {
     "$comment": "Nationality list for the application form. Built by tools/make_nationalities.py from the mledoze/countries "

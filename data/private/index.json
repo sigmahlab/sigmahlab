@@ -1,7 +1,7 @@
 {
  "v": 1,
  "iterations": 600000,
- "admin_salt": "8e12c1af61304ca8a7c92817f905ef43",
+ "admin_salt": "f77854172a718c7ad1656288239ae6c9",
  "members": [
   "SGM-2026-001",
   "SGM-2026-002"

@@ -221,6 +221,17 @@
     }
     if (view === 'ra-view') renderRA();
 
+    // ---------- Temporary login: show the expiry and sign out when it is reached ----------
+    if (me && me.temp) {
+      const until = new Date(me.exp);
+      const bdT = new Intl.DateTimeFormat('en-GB', { timeZone: LAB_TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(until);
+      const cnT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(until);
+      const head = document.querySelector(`#${view} .dash-head > div`);
+      if (head) head.insertAdjacentHTML('beforeend', `<p class="temp-note">${SG.icon('clock')} Temporary access until ${bdT} Bangladesh time (${cnT} China time).</p>`);
+      const left = me.exp - Date.now();
+      if (left > 0 && left < 2 ** 31 - 1) setTimeout(() => { store.del(SG.SESSION); try { sessionStorage.removeItem('sigmah.ws'); } catch (e) { /* blocked */ } location.reload(); }, left + 500);
+    }
+
     // ---------- Private workspace (only this member and the admin can decrypt it) ----------
     const wsBox = me ? document.querySelector(`#${view} [data-ws]`) : null;
     async function showWorkspace() {
@@ -247,8 +258,14 @@
           const pw = fm.querySelector('#ws-pw').value;
           if (!pw) { m.textContent = 'Enter your password.'; m.className = 'form-msg err'; return; }
           m.textContent = 'Unlocking…'; m.className = 'form-msg';
-          try { await SG.ws.unlockForMember(me.lab_id, pw); showWorkspace(); }
-          catch (err) { m.textContent = 'That password didn’t open your workspace.'; m.className = 'form-msg err'; }
+          try { await SG.ws.unlockForMember(me.lab_id, pw); showWorkspace(); return; } catch (err) { /* try a temporary password */ }
+          try {
+            const tmp = await SG.ws.temp.entries();
+            for (const t of (tmp.entries || []).filter((x) => x.lab_id === me.lab_id && x.exp > Date.now())) {
+              if (await SG.ws.temp.verify(pw, t, tmp.iterations || 600000)) { await SG.ws.temp.unlockWithTemp(t, pw, tmp.iterations || 600000); showWorkspace(); return; }
+            }
+          } catch (err) { /* fall through */ }
+          m.textContent = 'That password didn’t open your workspace.'; m.className = 'form-msg err';
         });
         return;
       }

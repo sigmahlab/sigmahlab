@@ -92,6 +92,22 @@ Each member with a Lab ID can have a private workspace on their dashboard:
   - In the admin panel, **Monthly performance evaluation figures** (under the tracker) builds the month's attendance, hours and report figures from the logs. Add the ratings and comments, paste it into the member's workspace file, and seal.
 - The admin panel's **Member workspaces** section shows every member's workspace on separate tabs, with Email / Call / WhatsApp / Facebook / Google Meet shortcuts for each.
 
+## Temporary access (1-day passwords)
+
+The admin panel's **Temporary access** section creates a strong temporary password: 16 characters with at least one uppercase letter, lowercase letter, number and symbol.
+
+- **Who:** a member (e.g. Anita) or the admin panel itself.
+- **How long:** 1 day by default; 12, 6 or 2 hours are also offered.
+- **Shown once:** the password appears only once, with Copy and WhatsApp buttons.
+- **Member access:** it logs in like the member's own password and also opens her private workspace. The workspace key is wrapped for it, which needs the admin to be logged in with the real passcode.
+- **Admin access:** it opens the admin panel and the member workspaces. It cannot create further temporary passwords.
+- **Expiry:** after the time is up, login refuses it ("This temporary password has expired"), and an open session ends by itself.
+- **Publishing:** entries are stored in `data/temp-access.json`, holding only hashes and wrapped keys, never passwords.
+  - Connect GitHub once in the panel (a fine-grained token for this repo with **Contents: Read and write**, kept only in that browser). New temporary passwords and revocations are then published automatically and work 1–2 minutes later.
+  - Without a token, the panel shows the entry to add by hand.
+- **Clean-up:** `tools/expire_temp_access.py` removes expired entries from the file. It is meant to run every 30 minutes from a GitHub Actions workflow, which still has to be added.
+- **Note:** because `data/temp-access.json` is public and kept in git history, a temporary password stays able to decrypt the workspace *as it was* while that entry existed. Re-run `tools/seal_workspaces.py` after sensitive temporary access to rotate the workspace keys.
+
 ## Restricted admin panel
 
 The RA work tracker lives on a separate admin page that is not linked anywhere, not in the sitemap and marked `noindex`. Its address and passcode are kept in `~/.config/sigmah-lab/admin-access.txt` on the admin's computer, not in this repo.

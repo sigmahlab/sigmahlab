@@ -1,0 +1,5 @@
+{
+  "$comment": "Temporary logins created in the admin panel (Temporary access). Each entry: id, lab_id (a member's Lab ID or ADMIN), created/exp (ms since 1970), salt + hash (PBKDF2 of the temporary password), ws (member workspace key wrapped for the temporary password) or akey (admin workspace key wrapped). Expired entries are refused at login and removed by .github/workflows/expire-temp-access.yml.",
+  "iterations": 600000,
+  "entries": []
+}

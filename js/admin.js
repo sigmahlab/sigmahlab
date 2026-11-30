@@ -46,7 +46,8 @@
       return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unhex(ADMIN.salt), iterations: ADMIN.iterations, hash: 'SHA-256' }, key, 256));
     }
     const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
-    const signedIn = () => Number(ss.get(KEY)) > Date.now();
+    const HARD = 'sigmah.admin.exp', TEMPF = 'sigmah.admin.temp'; // temporary admin passcode: hard expiry, and a flag
+    const signedIn = () => Number(ss.get(KEY)) > Date.now() && (!ss.get(HARD) || Number(ss.get(HARD)) > Date.now());
     const touch = () => ss.set(KEY, String(Date.now() + IDLE));
     const fails = () => { try { return JSON.parse(store.get(FAIL)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
     const gateMsg = $('gate-msg'), gateForm = $('admin-login');
@@ -286,13 +287,144 @@
       if (b) { wsActive = b.dataset.wsTab; renderWorkspaces(); }
     });
 
+    // ---------- Temporary access: create, publish (GitHub), list, revoke ----------
+    const fmtWhen = (ms) => {
+      const f = (tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
+      return `${f(LAB_TZ)} Bangladesh · ${f(ADMIN_TZ)} China`;
+    };
+    const GH = { repo: 'sigmahlab/sigmahlab', path: 'data/temp-access.json', branch: 'main', key: 'sigmah.admin.ghtoken' };
+    const ghToken = () => store.get(GH.key);
+    const ghHeaders = () => ({ Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+    const utf8b64 = (s) => { const u = new TextEncoder().encode(s); let b = ''; u.forEach((c) => { b += String.fromCharCode(c); }); return btoa(b); };
+    const b64utf8 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+    async function ghRead() {
+      const r = await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}?ref=${GH.branch}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status === 401 ? 'GitHub rejected the token.' : r.status === 404 ? 'GitHub token can’t see the repository.' : `GitHub error ${r.status}.`);
+      const j = await r.json();
+      return { sha: j.sha, data: JSON.parse(b64utf8(j.content)) };
+    }
+    async function ghWrite(dataObj, sha, message) {
+      const r = await fetch(`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`, {
+        method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, content: utf8b64(JSON.stringify(dataObj, null, 2) + '\n'), sha, branch: GH.branch }),
+      });
+      if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? 'The token can’t write to the repository (needs Contents: Read and write).' : r.status === 409 ? 'The file changed meanwhile. Try again.' : `GitHub error ${r.status}.`);
+    }
+    /* Read-modify-write the published list; expired entries are dropped on every change. */
+    async function ghUpdate(change, message) {
+      const { sha, data: d } = await ghRead();
+      d.entries = (d.entries || []).filter((e) => e.exp > Date.now());
+      change(d);
+      await ghWrite(d, sha, message);
+      return d;
+    }
+    let tmpNames = {};
+    async function initTemp() {
+      const [accD, pd, idx] = await Promise.all([SG.data('accounts'), SG.data('people'), SG.ws.index()]);
+      tmpNames = { ADMIN: 'Admin panel (you)' };
+      const opts = (accD.accounts || []).filter((a) => a.active !== false).map((a) => {
+        const p = pd.people.find((x) => x.id === a.person) || {};
+        tmpNames[a.lab_id] = `${p.name || a.person} (${a.lab_id})`;
+        return `<option value="${a.lab_id}">${SG.esc(tmpNames[a.lab_id])}${(idx.members || []).includes(a.lab_id) ? '' : ' (no workspace)'}</option>`;
+      });
+      const sel = $('tmp-form').elements.who, keep = sel.value;
+      sel.innerHTML = opts.join('') + `<option value="ADMIN">${tmpNames.ADMIN}</option>`;
+      if (keep) sel.value = keep;
+      $('gh-state').textContent = ghToken() ? 'GitHub connected: new temporary passwords publish automatically' : 'GitHub not connected: connect to publish from here';
+      await renderTempList();
+    }
+    async function renderTempList() {
+      const list = $('tmp-list'), note = $('tmp-list-note');
+      let entries = [], fromGh = false;
+      try { if (ghToken()) { entries = (await ghRead()).data.entries || []; fromGh = true; } } catch (e) { note.textContent = e.message; }
+      if (!fromGh) entries = (await SG.ws.temp.entries()).entries || [];
+      note.textContent = fromGh ? 'Read from GitHub just now.' : 'From the published website (may lag a couple of minutes).';
+      const now = Date.now();
+      list.innerHTML = entries.length ? entries.slice().sort((a, b) => b.created - a.created).map((e) => `<li class="${e.exp > now ? '' : 'gone'}">
+        <span><b>${SG.esc(tmpNames[e.lab_id] || e.lab_id)}</b>${e.note ? ` · <span class="muted">${SG.esc(e.note)}</span>` : ''}<br>
+        <span class="small muted">${e.exp > now ? 'Valid until' : 'Expired'} ${fmtWhen(e.exp)}</span></span>
+        <span class="row-actions"><span class="badge ${e.exp > now ? 'b-green' : 'b-grey'}">${e.exp > now ? 'Active' : 'Expired'}</span>
+        ${ghToken() ? `<button type="button" class="btn btn-quiet btn-sm" data-revoke="${SG.esc(e.id)}">${e.exp > now ? 'Revoke' : 'Remove'}</button>` : ''}</span></li>`).join('')
+        : '<li class="muted">No temporary passwords.</li>';
+    }
+    $('tmp-list').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-revoke]');
+      if (!b) return;
+      b.disabled = true; b.textContent = 'Removing…';
+      try {
+        await ghUpdate((d) => { d.entries = d.entries.filter((x) => x.id !== b.dataset.revoke); }, 'Revoke temporary access');
+        $('tmp-msg').textContent = 'Revoked. It stops working when the website updates (about 1–2 minutes).'; $('tmp-msg').className = 'form-msg ok';
+      } catch (err) { $('tmp-msg').textContent = err.message; $('tmp-msg').className = 'form-msg err'; }
+      renderTempList();
+    });
+    $('tmp-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, msg = $('tmp-msg'), btn = f.querySelector('button[type="submit"]'), who = f.elements.who.value;
+      if (!who) { msg.textContent = 'Choose who it is for.'; msg.className = 'form-msg err'; return; }
+      if (ss.get(TEMPF) === '1') return;
+      btn.disabled = true; btn.textContent = 'Creating…'; msg.textContent = ''; msg.className = 'form-msg';
+      try {
+        const iter = (await SG.ws.temp.entries()).iterations || 600000;
+        const pw = SG.ws.temp.tempPassword(16);
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => x.toString(16).padStart(2, '0')).join('');
+        const now = Date.now(), exp = now + Number(f.elements.hours.value) * 36e5;
+        const entry = { id, lab_id: who, created: now, exp, note: f.elements.note.value.trim(), ...(await SG.ws.temp.verifierFor(pw, iter)) };
+        const k = ss.get(WSKEY), idx = await SG.ws.index();
+        let wsNote = '';
+        if (who === 'ADMIN') { if (k) entry.akey = await SG.ws.temp.wrapAdminKey(k, pw, id, iter); else wsNote = ' Member workspaces will stay locked for it (log in again with your passcode first).'; }
+        else if ((idx.members || []).includes(who)) { if (k) entry.ws = await SG.ws.temp.wrapMemberKey(k, who, pw, id, iter); else wsNote = ' Her workspace will stay locked for it (log in again with your passcode first).'; }
+        let published = false, pubErr = '';
+        if (ghToken()) {
+          try { await ghUpdate((d) => { d.entries.push(entry); }, `Add temporary access (${who === 'ADMIN' ? 'admin' : who}, ${f.elements.hours.value} h)`); published = true; }
+          catch (err) { pubErr = err.message; }
+        }
+        const name = tmpNames[who] || who, until = fmtWhen(exp);
+        const loginUrl = who === 'ADMIN' ? location.href.split('#')[0] : SG.url('');
+        const message = who === 'ADMIN'
+          ? `SIGMAH admin panel — temporary passcode\nPasscode: ${pw}\nValid until ${until}\n${loginUrl}`
+          : `SIGMAH Research Lab — temporary login\nLab ID: ${who}\nTemporary password: ${pw}\nValid until ${until}\nLog in at ${loginUrl} (top right: Log in). It stops working after this time.`;
+        const box = $('tmp-result');
+        box.hidden = false;
+        box.innerHTML = `<div class="tmp-pass"><span class="small muted">Temporary password for <b>${SG.esc(name)}</b>, valid until ${until}:</span>
+            <code id="tmp-pw">${SG.esc(pw)}</code>
+            <button type="button" class="btn btn-secondary btn-sm" id="tmp-copy">${SG.icon('copy')}Copy password</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="tmp-copy-msg">${SG.icon('copy')}Copy message</button>
+            ${who !== 'ADMIN' ? `<a class="btn btn-ok btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(message)}">${SG.icon('wa')}Send on WhatsApp</a>` : ''}</div>
+          ${published ? `<p class="form-msg ok">Published. It works in about 1–2 minutes, once the website updates.${wsNote}</p>`
+            : `<p class="form-msg err">${pubErr ? `Not published: ${SG.esc(pubErr)}` : 'Not published: GitHub is not connected.'} Connect GitHub below and create a new one, or send this to the website maintainer to add to data/temp-access.json:</p>
+               <pre class="report">${SG.esc(JSON.stringify(entry))}</pre>`}
+          <p class="small muted">The password is shown only now. Close this page and it is gone; create a new one if it is lost.</p>`;
+        $('tmp-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(pw); $('tmp-copy').textContent = 'Copied'; } catch (err) { /* select manually */ } });
+        $('tmp-copy-msg').addEventListener('click', async () => { try { await navigator.clipboard.writeText(message); $('tmp-copy-msg').textContent = 'Copied'; } catch (err) { /* select manually */ } });
+        f.elements.note.value = '';
+        renderTempList();
+      } catch (err) { msg.textContent = 'Couldn’t create it: ' + err.message; msg.className = 'form-msg err'; }
+      finally { btn.disabled = false; btn.textContent = 'Create temporary password'; }
+    });
+    $('gh-save').addEventListener('click', async () => {
+      const t = $('gh-token').value.trim(), m = $('gh-msg');
+      if (!t) { m.textContent = 'Paste the token first.'; m.className = 'form-msg err'; return; }
+      store.set(GH.key, t); $('gh-token').value = '';
+      try { await ghRead(); m.textContent = 'Connected. The token can read the access list.'; m.className = 'form-msg ok'; }
+      catch (err) { store.del(GH.key); m.textContent = err.message + ' Token not saved.'; m.className = 'form-msg err'; }
+      initTemp();
+    });
+    $('gh-forget').addEventListener('click', () => { store.del(GH.key); $('gh-msg').textContent = 'Token removed from this browser.'; $('gh-msg').className = 'form-msg'; initTemp(); });
+
     // ---------- Show the gate or the tracker ----------
     function show(note) {
       const ok = signedIn();
       $('admin-gate').hidden = ok;
       $('admin-view').hidden = !ok;
-      if (ok) { touch(); renderTracker(); renderWorkspaces().catch(() => {}); $('admin-title').focus({ preventScroll: true }); }
-      else { ss.del(WSKEY); $('mws-box').innerHTML = ''; gateForm.reset(); gateMsg.textContent = note || ''; gateMsg.className = 'form-msg'; gateForm.elements.passcode.focus(); }
+      if (ok) {
+        touch(); renderTracker(); renderWorkspaces().catch(() => {});
+        const isTemp = ss.get(TEMPF) === '1', tn = $('admin-temp-note');
+        tn.hidden = !isTemp;
+        if (isTemp) tn.innerHTML = `${SG.icon('clock')} Temporary admin access until ${fmtWhen(Number(ss.get(HARD)))}`;
+        $('tmp-panel').hidden = isTemp; // a temporary login cannot create more temporary logins
+        if (!isTemp) initTemp().catch(() => {});
+        $('admin-title').focus({ preventScroll: true });
+      } else { ss.del(WSKEY); ss.del(HARD); ss.del(TEMPF); $('mws-box').innerHTML = ''; $('tmp-result').hidden = true; $('tmp-result').innerHTML = ''; gateForm.reset(); gateMsg.textContent = note || ''; gateMsg.className = 'form-msg'; gateForm.elements.passcode.focus(); }
     }
     gateForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -304,17 +436,31 @@
       if (!f.value) return bad('Enter the passcode.');
       if (!window.crypto || !crypto.subtle) return bad('This page needs a secure (https) connection.');
       btn.disabled = true; btn.textContent = 'Checking…';
-      let ok = false;
-      try { ok = same(await derive(f.value), ADMIN.hash); } finally { btn.disabled = false; btn.textContent = 'Log in'; }
+      let ok = false, temp = null, expired = false, tIter = 600000;
+      try {
+        ok = same(await derive(f.value), ADMIN.hash);
+        if (!ok) { // temporary admin passcode from data/temp-access.json
+          const tmp = await SG.ws.temp.entries();
+          tIter = tmp.iterations || 600000;
+          for (const t of (tmp.entries || []).filter((x) => x.lab_id === 'ADMIN')) {
+            if (await SG.ws.temp.verify(f.value, t, tIter)) { if (t.exp > Date.now()) { temp = t; ok = true; } else expired = true; break; }
+          }
+        }
+      } finally { btn.disabled = false; btn.textContent = 'Log in'; }
       if (!ok) {
         const n = lock.n + 1;
         store.set(FAIL, JSON.stringify({ n, until: n >= 5 ? Date.now() + 60000 * 2 ** (n - 5) : 0 }));
+        if (expired) return bad('This temporary passcode has expired.');
         return bad(n >= 5 ? 'Wrong passcode. The form is locked for a while.' : 'Wrong passcode.');
       }
       store.del(FAIL);
       f.removeAttribute('aria-invalid');
-      try { btn.disabled = true; btn.textContent = 'Opening…'; const k = await SG.ws.adminKey(f.value); if (k) ss.set(WSKEY, k); }
-      catch (err) { /* workspaces stay locked; the tracker still opens */ }
+      if (temp) { ss.set(HARD, String(temp.exp)); ss.set(TEMPF, '1'); } else { ss.del(HARD); ss.del(TEMPF); }
+      try {
+        btn.disabled = true; btn.textContent = 'Opening…';
+        const k = temp ? await SG.ws.temp.adminKeyFromTemp(temp, f.value, tIter) : await SG.ws.adminKey(f.value);
+        if (k) ss.set(WSKEY, k);
+      } catch (err) { /* workspaces stay locked; the tracker still opens */ }
       finally { btn.disabled = false; btn.textContent = 'Log in'; }
       touch();
       show();
@@ -322,10 +468,14 @@
     document.addEventListener('click', (e) => {
       const out = e.target.closest('[data-admin-logout]');
       if (!out) return;
-      ss.del(KEY); ss.del(WSKEY);
+      ss.del(KEY); ss.del(WSKEY); ss.del(HARD); ss.del(TEMPF);
       if (out.tagName !== 'A') { e.preventDefault(); show('You are logged out.'); }
     });
     ['click', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, () => { if (!$('admin-view').hidden && signedIn()) touch(); }, { passive: true }));
-    setInterval(() => { if (!$('admin-view').hidden && !signedIn()) show('Logged out after 30 minutes without activity.'); }, 20000);
+    setInterval(() => {
+      if ($('admin-view').hidden || signedIn()) return;
+      const hard = Number(ss.get(HARD));
+      show(hard && hard <= Date.now() ? 'Your temporary admin access has expired.' : 'Logged out after 30 minutes without activity.');
+    }, 20000);
     show();
 })();

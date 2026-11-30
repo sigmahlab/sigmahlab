@@ -21,6 +21,59 @@
     const k = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
     return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(ivB64), additionalData: enc.encode(aad) }, k, unb64(ctB64)));
   }
+  const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+  async function aesSeal(keyBytes, plain, aad) {
+    const k = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['encrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(aad) }, k, plain);
+    return { iv: b64(iv), key: b64(ct) };
+  }
+  const randHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+
+  // ---------- Temporary access (data/temp-access.json; created in the admin panel) ----------
+  /* Strong temporary password: upper, lower, digit and symbol guaranteed; no look-alike characters. */
+  function tempPassword(len) {
+    const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*?-_+='];
+    const all = sets.join(''), n = Math.max(12, len || 16);
+    const pick = (s) => { const r = new Uint32Array(1); let x; do { crypto.getRandomValues(r); x = r[0]; } while (x >= 4294967296 - (4294967296 % s.length)); return s[x % s.length]; };
+    const out = sets.map(pick);
+    while (out.length < n) out.push(pick(all));
+    for (let i = out.length - 1; i > 0; i--) { const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+    return out.join('');
+  }
+  async function verifierFor(pw, iterations) { const salt = randHex(16); return { salt, hash: hex(await kek(pw, salt, iterations)) }; }
+  const verify = async (pw, entry, iterations) => hex(await kek(pw, entry.salt, iterations)) === entry.hash;
+  /* Admin side: give a temporary password its own copy of a member's workspace key (needs the admin workspace key). */
+  async function wrapMemberKey(adminKeyHex, labId, pw, entryId, iterations) {
+    const rec = await fileOf(labId);
+    const dk = await aesOpen(unhex(adminKeyHex), rec.admin.iv, rec.admin.key, `admin|${labId}`);
+    const salt = randHex(16);
+    return { salt, ...(await aesSeal(await kek(pw, salt, iterations), dk, `temp|${labId}|${entryId}`)) };
+  }
+  /* Admin side: let a temporary admin passcode open the member workspaces (wraps the admin workspace key itself). */
+  async function wrapAdminKey(adminKeyHex, pw, entryId, iterations) {
+    const salt = randHex(16);
+    return { salt, ...(await aesSeal(await kek(pw, salt, iterations), unhex(adminKeyHex), `temp|ADMIN|${entryId}`)) };
+  }
+  async function unlockWithTemp(entry, pw, iterations) {
+    if (!entry.ws) return false;
+    const k = await aesOpen(await kek(pw, entry.ws.salt, iterations), entry.ws.iv, entry.ws.key, `temp|${entry.lab_id}|${entry.id}`);
+    const rec = await fileOf(entry.lab_id);
+    await aesOpen(k, rec.iv, rec.data, entry.lab_id); // throws if the workspace was re-sealed since
+    try { sessionStorage.setItem(WS_KEY, JSON.stringify({ lab_id: entry.lab_id, k: hex(k) })); } catch (e) { /* blocked */ }
+    return true;
+  }
+  async function adminKeyFromTemp(entry, pw, iterations) {
+    if (!entry.akey) return null;
+    return hex(await aesOpen(await kek(pw, entry.akey.salt, iterations), entry.akey.iv, entry.akey.key, `temp|ADMIN|${entry.id}`));
+  }
+  async function tempEntries() {
+    try {
+      const r = await fetch(url(`data/temp-access.json?t=${Date.now()}`), { cache: 'no-store' });
+      return r.ok ? await r.json() : { entries: [] };
+    } catch (e) { return { entries: [] }; }
+  }
+
   async function index() {
     try { return await data('private/index'); } catch (e) { return { members: [] }; }
   }
@@ -260,5 +313,6 @@
     }));
   }
 
-  SG.ws = { index, unlockForMember, openForMember, forgetMember, adminKey, openForAdmin, render, evaluate, CRITERIA };
+  SG.ws = { index, unlockForMember, openForMember, forgetMember, adminKey, openForAdmin, render, evaluate, CRITERIA,
+    temp: { tempPassword, verifierFor, verify, wrapMemberKey, wrapAdminKey, unlockWithTemp, adminKeyFromTemp, entries: tempEntries } };
 })();

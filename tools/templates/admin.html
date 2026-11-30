@@ -22,11 +22,42 @@
             <h1 id="admin-title" tabindex="-1">Admin Dashboard</h1>
             <p>Research assistant hours and attendance.</p>
             <p class="tz-clocks" id="tz-clocks" aria-live="off"></p>
+            <p class="temp-note" id="admin-temp-note" hidden></p>
           </div>
           <div class="dash-actions">
             <a class="btn btn-quiet" href="../" data-admin-logout><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</a>
             <button class="btn btn-secondary" type="button" data-admin-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Log out</button>
           </div>
+        </div>
+
+        <div class="panel" id="tmp-panel" aria-labelledby="tmp-title">
+          <h2 id="tmp-title">Temporary access</h2>
+          <p class="panel-sub">Create a strong temporary password (uppercase, lowercase, numbers and symbols) for a member or for this admin panel. It works only until it expires, then stops. It is shown once: copy it before you leave this page.</p>
+          <form class="form-grid" id="tmp-form" novalidate style="margin-top:16px">
+            <label>For<select name="who"><option value="">Loading…</option></select></label>
+            <label>Valid for<select name="hours">
+              <option value="24" selected>1 day (24 hours)</option><option value="12">12 hours</option><option value="6">6 hours</option><option value="2">2 hours</option>
+            </select></label>
+            <label class="wide">Note <small>(optional, only you see it)</small><input name="note" maxlength="80" placeholder="Why it was needed, e.g. Anita on a new phone" autocomplete="off"></label>
+            <div class="wide row-actions"><button class="btn btn-primary" type="submit">Create temporary password</button><span class="form-msg" id="tmp-msg" role="status" aria-live="polite"></span></div>
+          </form>
+          <div id="tmp-result" hidden></div>
+          <h3 style="margin:22px 0 4px;font:600 17px/1.3 var(--sg-font-body)">Temporary passwords</h3>
+          <p class="small muted" id="tmp-list-note"></p>
+          <ul class="tmp-list" id="tmp-list"></ul>
+          <details class="ws-proposal" id="gh-box" style="margin-top:18px">
+            <summary><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg><span id="gh-state">GitHub connection</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+            <div>
+              <p class="small muted">To publish a temporary password from here, this panel needs a GitHub token that can update this website’s repository. Create one at github.com → Settings → Developer settings → Fine-grained tokens: Repository access “Only select repositories” → <b>sigmahlab/sigmahlab</b>; Permissions → <b>Contents: Read and write</b>; expiry up to you. Paste it below. It is saved only in this browser on this computer.</p>
+              <div class="row-actions" style="margin-top:10px">
+                <label class="sr-only" for="gh-token">GitHub token</label>
+                <input type="password" id="gh-token" placeholder="github_pat_…" autocomplete="off" style="max-width:360px">
+                <button type="button" class="btn btn-secondary btn-sm" id="gh-save">Save and test</button>
+                <button type="button" class="btn btn-quiet btn-sm" id="gh-forget">Forget token</button>
+                <span class="form-msg" id="gh-msg" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+          </details>
         </div>
 
         <div class="panel" aria-labelledby="mws-title">

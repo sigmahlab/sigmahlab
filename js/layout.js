@@ -313,7 +313,7 @@
     try { lock = JSON.parse(store.get(FAILS)) || lock; } catch (err) { /* ignore */ }
     if (Date.now() < lock.until) return bad(`Too many attempts. Try again in ${Math.ceil((lock.until - Date.now()) / 1000)} s.`);
     btn.disabled = true; btn.textContent = 'Checking…';
-    let ok = false, acct = null, people = [];
+    let ok = false, acct = null, people = [], temp = null, tempExpired = false, tIter = 600000;
     try {
       const [acc, pd] = await Promise.all([data('accounts'), data('people')]);
       people = pd.people;
@@ -321,6 +321,18 @@
       // Hash even when the ID is unknown, so a wrong ID and a wrong password take the same time
       const h = await pbkdf2(pwEl.value, acct ? acct.salt : '00'.repeat(16), acc.iterations || 600000);
       ok = !!acct && acct.active !== false && sameHex(h, acct.hash);
+      if (!ok && acct && acct.active !== false) {
+        // Temporary password from the admin panel (data/temp-access.json), valid until its expiry time
+        await loadWorkspaceJs();
+        const tmp = await SG.ws.temp.entries();
+        tIter = tmp.iterations || 600000;
+        for (const t of (tmp.entries || []).filter((x) => String(x.lab_id).toUpperCase() === labId)) {
+          if (sameHex(await pbkdf2(pwEl.value, t.salt, tIter), t.hash)) {
+            if (t.exp > Date.now()) { temp = t; ok = true; } else tempExpired = true;
+            break;
+          }
+        }
+      }
     } catch (err) {
       btn.disabled = false; btn.textContent = 'Log in';
       return bad('Login is unavailable right now. Please try again later.');
@@ -330,14 +342,18 @@
       const n = lock.n + 1;
       store.set(FAILS, JSON.stringify({ n, until: n >= 5 ? Date.now() + 30000 * 2 ** (n - 5) : 0 }));
       if (acct && acct.active === false) return bad('This Lab ID is disabled. Please contact the lab.', idEl);
+      if (tempExpired) return bad('This temporary password has expired. Ask the lab admin for a new one.');
       return bad('That Lab ID or password isn’t right. Try again.');
     }
     store.del(FAILS);
     // Open the member's private workspace key for this browser session (if they have a workspace)
-    try { await loadWorkspaceJs(); await SG.ws.unlockForMember(acct.lab_id, pwEl.value); } catch (err) { /* dashboard will ask again */ }
+    try {
+      await loadWorkspaceJs();
+      if (temp) await SG.ws.temp.unlockWithTemp(temp, pwEl.value, tIter); else await SG.ws.unlockForMember(acct.lab_id, pwEl.value);
+    } catch (err) { /* dashboard will ask again */ }
     const person = people.find((p) => p.id === acct.person) || {};
     store.set(SESSION, JSON.stringify({ lab_id: acct.lab_id, role: acct.role, person: acct.person, name: person.name || acct.lab_id,
-      title: person.title || '', exp: Date.now() + SESSION_DAYS * 864e5 }));
+      title: person.title || '', temp: !!temp, exp: temp ? temp.exp : Date.now() + SESSION_DAYS * 864e5 }));
     location.href = url('dashboard/');
   });
 

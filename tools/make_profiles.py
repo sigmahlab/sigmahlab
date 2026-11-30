@@ -38,5 +38,6 @@ PAGE = """<!doctype html>
 for p in data["people"]:
     out = ROOT / "people" / p["id"] / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(PAGE.format(id=p["id"], name=html.escape(p["name"]), role=html.escape(p["role"])), encoding="utf-8")
+    name = p["role"] if p.get("vacant") else p["name"]
+    out.write_text(PAGE.format(id=p["id"], name=html.escape(name), role=html.escape(p["role"])), encoding="utf-8")
     print("wrote", out.relative_to(ROOT))

@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source for the Team page and every member profile (people/<id>/). Public info only: never add emails, phone numbers or chat IDs. Leave a link as null to hide it. Progress percent is 0-100; 'updated' is YYYY-MM-DD.",
+  "$comment": "Single source for the Team page and every member profile (people/<id>/). Public info only: never add emails, phone numbers or chat IDs. Leave a link as null to hide it. A role entry with \"vacant\": true is a placeholder: replace its name, set vacant to false (or remove it) and fill in the details to assign that role. Progress percent is 0-100; 'updated' is YYYY-MM-DD.",
   "groups": [
     { "id": "advisor", "name": "Lab Advisor", "note": "Guides the lab’s research direction." },
     { "id": "supervisor", "name": "Supervisor", "note": "Supervises research projects and students." },
@@ -11,6 +11,12 @@
     { "id": "haven", "name": "Team HAVEN", "note": "A research team that works with the lab." }
   ],
   "people": [
+    { "id": "lab-advisor", "vacant": true, "name": "To be announced", "initials": "", "group": "advisor", "role": "Lab Advisor", "university": null, "department": null, "bio": null, "photo": null, "skills": [], "links": { "github": null, "linkedin": null, "orcid": null, "scholar": null, "researchgate": null }, "progress": [] },
+    { "id": "supervisor", "vacant": true, "name": "To be announced", "initials": "", "group": "supervisor", "role": "Supervisor", "university": null, "department": null, "bio": null, "photo": null, "skills": [], "links": { "github": null, "linkedin": null, "orcid": null, "scholar": null, "researchgate": null }, "progress": [] },
+    { "id": "lead-researcher", "vacant": true, "name": "To be announced", "initials": "", "group": "lead", "role": "Lead Researcher", "university": null, "department": null, "bio": null, "photo": null, "skills": [], "links": { "github": null, "linkedin": null, "orcid": null, "scholar": null, "researchgate": null }, "progress": [] },
+    { "id": "researcher", "vacant": true, "name": "To be announced", "initials": "", "group": "researcher", "role": "Researcher", "university": null, "department": null, "bio": null, "photo": null, "skills": [], "links": { "github": null, "linkedin": null, "orcid": null, "scholar": null, "researchgate": null }, "progress": [] },
+    { "id": "research-coordinator", "vacant": true, "name": "To be announced", "initials": "", "group": "coordinator", "role": "Research Coordinator", "university": null, "department": null, "bio": null, "photo": null, "skills": [], "links": { "github": null, "linkedin": null, "orcid": null, "scholar": null, "researchgate": null }, "progress": [] },
+    { "id": "lab-hr", "vacant": true, "name": "To be announced", "initials": "", "group": "hr", "role": "Lab HR", "university": null, "department": null, "bio": null, "photo": null, "skills": [], "links": { "github": null, "linkedin": null, "orcid": null, "scholar": null, "researchgate": null }, "progress": [] },
     {
       "id": "anita-tasnim-proma",
       "name": "Anita Tasnim Proma",

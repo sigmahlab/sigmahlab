@@ -43,6 +43,8 @@ main { padding: clamp(32px, 6vw, 64px) 0 clamp(48px, 8vw, 96px); }
 .hero-body { padding: 0 clamp(20px, 4vw, 40px) clamp(24px, 4vw, 36px); }
 .avatar { display: grid; place-items: center; width: 112px; height: 112px; margin-top: -56px; border-radius: 50%; border: 4px solid var(--paper); background: var(--accent-wash); color: var(--accent-deep); font: 500 2.25rem/1 var(--font-display); overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-vacant { background: var(--ivory); color: var(--ink-muted); }
+.avatar-vacant svg { width: 52px; height: 52px; }
 .hero h1 { margin-top: var(--s4); font-size: clamp(2rem, 5vw, 3rem); font-weight: 400; letter-spacing: -0.03em; }
 .meta { margin-top: var(--s2); display: flex; flex-wrap: wrap; gap: 4px var(--s3); color: var(--ink-muted); }
 .meta .dot { color: var(--line); }

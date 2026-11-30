@@ -55,9 +55,13 @@
       <article class="hero" aria-labelledby="name">
         <div class="hero-band" aria-hidden="true"></div>
         <div class="hero-body">
-          <div class="avatar">${p.photo ? `<img src="${esc(new URL(p.photo, ROOT).href)}" alt="">` : `<span aria-hidden="true">${esc(p.initials || p.name.split(' ').map((w) => w[0]).slice(0, 2).join(''))}</span>`}</div>
-          <h1 id="name">${esc(p.name)}</h1>
-          <p class="meta"><span>${esc(p.role)}</span><span class="dot" aria-hidden="true">•</span><span>${group && group.id !== 'lab' ? esc(group.name) + ', ' : ''}Sigmah Research Lab</span></p>
+          <div class="avatar${p.vacant ? ' avatar-vacant' : ''}">${p.photo ? `<img src="${esc(new URL(p.photo, ROOT).href)}" alt="">` : p.vacant ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>' : `<span aria-hidden="true">${esc(p.initials || p.name.split(' ').map((w) => w[0]).slice(0, 2).join(''))}</span>`}</div>
+          ${p.vacant
+            ? `<h1 id="name">${esc(p.role)}</h1>
+               <p class="meta"><span>Name to be announced</span><span class="dot" aria-hidden="true">•</span><span>Sigmah Research Lab</span></p>
+               ${group && group.note ? `<p class="affil">${esc(group.note)}</p>` : ''}`
+            : `<h1 id="name">${esc(p.name)}</h1>
+               <p class="meta"><span>${esc(p.role)}</span><span class="dot" aria-hidden="true">•</span><span>${group && group.id === 'haven' ? esc(group.name) + ', ' : ''}Sigmah Research Lab</span></p>`}
           ${p.university ? `<p class="affil"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5"/></svg><span>${p.department ? esc(p.department) + ', ' : ''}${esc(p.university)}</span></p>` : ''}
           ${links ? `<ul class="links" aria-label="Profiles">${links}</ul>` : '<p class="links-empty">Profile links coming soon.</p>'}
         </div>

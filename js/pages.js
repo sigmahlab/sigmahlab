@@ -651,7 +651,10 @@
           `<optgroup label="${esc(a.group_label || a.name)}">${(a.topics || []).map((t) => `<option value="${esc(`${a.group_label || a.name}: ${t}`)}">${esc(t)}</option>`).join('')}</optgroup>`).join('')}
           <optgroup label="Other"><option>Not sure yet</option><option>Another topic (I describe it below)</option></optgroup></select></label>
         <label>GitHub <small>(optional)</small><input name="github" placeholder="username or link"></label>
-        <label>LinkedIn / Scholar / ORCID <small>(optional)</small><input name="profile" placeholder="link"></label>
+        <label>LinkedIn ID <small>(optional)</small><input name="linkedin" placeholder="linkedin.com/in/your-id or your-id" autocomplete="off"></label>
+        <label>Google Scholar ID <small>(optional)</small><input name="scholar" placeholder="user=… value or profile link" autocomplete="off"></label>
+        <label>ResearchGate ID <small>(optional)</small><input name="researchgate" placeholder="researchgate.net/profile/Your-Name" autocomplete="off"></label>
+        <label>ORCID iD <small>(optional)</small><input name="orcid" placeholder="0000-0000-0000-0000" inputmode="numeric" autocomplete="off"></label>
         <div class="wide cv-up" role="group" aria-labelledby="cv-lbl">
           <span class="lbl" id="cv-lbl">Academic CV or Resume</span>
           <div class="cv-drop" id="cv-drop">
@@ -824,13 +827,21 @@
         msg.textContent = 'Enter a phone number of 6 to 15 digits, or leave it empty.'; msg.className = 'form-msg err'; return;
       }
       f.elements.phone.removeAttribute('aria-invalid');
+      const orcid = f.elements.orcid, oid = orcid.value.trim().replace(/^https?:\/\/(www\.)?orcid\.org\//i, '');
+      orcid.removeAttribute('aria-invalid');
+      if (oid && !/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(oid)) {
+        orcid.setAttribute('aria-invalid', 'true'); orcid.focus();
+        msg.textContent = 'An ORCID iD looks like 0000-0002-1825-0097 (16 digits in four groups; the last can be X).'; msg.className = 'form-msg err'; return;
+      }
+      if (oid) orcid.value = oid.toUpperCase();
       if (!cv) { cvErr(`Please upload your Academic CV or Resume (PDF, DOC or DOCX, up to ${CV_MB} MB).`); msg.textContent = 'Please upload your Academic CV or Resume.'; msg.className = 'form-msg err'; main.querySelector('#cv-drop label').focus(); cvDrop.scrollIntoView({ block: 'center' }); return; }
       const left = missing();
       if (left.length) { msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err'; return; }
       const v = (n) => (n === 'phone' ? phoneValue() : f.elements[n].value.trim());
       const role = roles.find((x) => x.role === v('role'));
       const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Nationality', 'nationality'], ['Institution', 'institution'],
-        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['About', 'about']];
+        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['LinkedIn', 'linkedin'], ['Google Scholar', 'scholar'],
+        ['ResearchGate', 'researchgate'], ['ORCID', 'orcid'], ['About', 'about']];
       const accepted = `Accepted all ${role.responsibilities.length} responsibilities for ${role.role}`;
       const agreed = `Agreed to the Terms & Conditions${terms.nda ? ' and the Non-Disclosure Agreement (NDA)' : ''} (version ${terms.version})`;
       const photoName = `photo-${slugify(v('name')) || 'applicant'}.jpg`;

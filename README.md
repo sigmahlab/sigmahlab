@@ -83,6 +83,10 @@ Each member with a Lab ID can have a private workspace on their dashboard:
 - `python3 tools/seal_workspaces.py --init SGM-2026-003` creates a blank workspace for a new member.
 - Re-run the seal after `tools/add_account.py --reset` or `tools/set_admin_passcode.py`, so the new secret opens the workspace.
 - After login, the member's workspace key is kept only for that browser session; logging out locks it again. On a new browser session the dashboard asks for the password to unlock it.
+- **Performance evaluation (research assistant):** a workspace with `"evaluations": []` shows a monthly evaluation dashboard. It has an overall score out of 100 with a rating band, a criterion-by-criterion breakdown, the change from last month, a score history, strengths, areas to improve, comments and goals.
+  - Standard criteria and weights: attendance 20%, working hours 20% (against 80–100 h), daily reports 10%, deliverables on time 20%, quality of work 15%, communication & teamwork 5%, initiative & learning 5%, integrity & confidentiality 5%.
+  - Bands: Outstanding 90+, Exceeds 80+, Meets 65+, Needs improvement 50+, Unsatisfactory below 50.
+  - In the admin panel, **Monthly performance evaluation figures** (under the tracker) builds the month's attendance, hours and report figures from the logs. Add the ratings and comments, paste it into the member's workspace file, and seal.
 - The admin panel's **Member workspaces** section shows every member's workspace on separate tabs, with Email / Call / WhatsApp / Facebook / Google Meet shortcuts for each.
 
 ## Restricted admin panel

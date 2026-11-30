@@ -111,6 +111,85 @@
       </div>
     </article>`;
   }
+  // ---------- Performance evaluation (research assistant) ----------
+  /* Standard monthly evaluation. Each criterion scores 0-100; missing criteria are left out and the
+     remaining weights are rescaled. Figures come from the workspace's "evaluations" list. */
+  const RA_RULES = { minHours: 80, maxHours: 100 };
+  const CRITERIA = [
+    { key: 'attendance', label: 'Attendance', weight: 20, how: 'Days present ÷ scheduled work days (Sunday–Wednesday).',
+      score: (e) => (e.scheduled_days ? (100 * (e.days_present || 0)) / e.scheduled_days : null), raw: (e) => `${e.days_present ?? '–'} / ${e.scheduled_days ?? '–'} days` },
+    { key: 'hours', label: 'Working hours', weight: 20, how: `Monthly hours against the ${RA_RULES.minHours} h minimum (counted up to ${RA_RULES.maxHours} h).`,
+      score: (e) => (e.hours != null ? (100 * Math.min(e.hours, RA_RULES.maxHours)) / RA_RULES.minHours : null), raw: (e) => `${e.hours ?? '–'} h of ${RA_RULES.minHours}–${RA_RULES.maxHours} h` },
+    { key: 'reports', label: 'Daily reports', weight: 10, how: 'Daily check-out reports sent ÷ days worked.',
+      score: (e) => (e.days_worked ? (100 * (e.reports_submitted || 0)) / e.days_worked : null), raw: (e) => `${e.reports_submitted ?? '–'} / ${e.days_worked ?? '–'} reports` },
+    { key: 'deliverables', label: 'Deliverables on time', weight: 20, how: 'Milestones and tasks met on time ÷ those due this month.',
+      score: (e) => (e.milestones_due ? (100 * (e.milestones_on_time || 0)) / e.milestones_due : null), raw: (e) => `${e.milestones_on_time ?? '–'} / ${e.milestones_due ?? '–'} on time` },
+    { key: 'quality', label: 'Quality of work', weight: 15, how: 'Supervisor rating, 1–5: accuracy, thoroughness, results that can be reproduced.', rating: true },
+    { key: 'communication', label: 'Communication & teamwork', weight: 5, how: 'Rating 1–5: clear updates, asks early, helps others.', rating: true },
+    { key: 'initiative', label: 'Initiative & learning', weight: 5, how: 'Rating 1–5: takes ownership, learns new tools and methods.', rating: true },
+    { key: 'integrity', label: 'Integrity & confidentiality', weight: 5, how: 'Rating 1–5: honest reporting, follows the NDA and data rules.', rating: true },
+  ];
+  const BANDS = [[90, 'Outstanding', 'b-green'], [80, 'Exceeds expectations', 'b-green'], [65, 'Meets expectations', 'b-blue'], [50, 'Needs improvement', 'b-yellow'], [0, 'Unsatisfactory', 'b-red']];
+  const band = (s) => BANDS.find(([min]) => s >= min);
+  function evaluate(e) {
+    const rows = CRITERIA.map((c) => {
+      const r = c.rating ? ((e.ratings || {})[c.key] != null ? Math.max(0, Math.min(5, Number(e.ratings[c.key]))) : null) : null;
+      const s = c.rating ? (r != null ? r * 20 : null) : c.score(e);
+      return { ...c, s: s == null || Number.isNaN(s) ? null : Math.max(0, Math.min(100, s)), raw: c.rating ? (r != null ? `${r} / 5` : 'Not rated') : c.raw(e) };
+    });
+    const used = rows.filter((r) => r.s != null);
+    const w = used.reduce((t, r) => t + r.weight, 0);
+    const total = w ? Math.round(used.reduce((t, r) => t + r.s * r.weight, 0) / w) : null;
+    return { rows, total, coverage: w };
+  }
+  const monthName = (p) => fmtDate(p);
+  function evaluationHTML(list) {
+    if (!Array.isArray(list)) return '';
+    const evs = list.slice().sort((a, b) => String(b.period).localeCompare(String(a.period)));
+    const head = '<h2>Performance evaluation</h2><p class="panel-sub">Monthly evaluation for the research assistant role, using the lab’s standard criteria below.</p>';
+    const rules = `<details class="ws-proposal ev-rules"><summary>${icon('file')}How the evaluation works${icon('chev', 'ico chev')}</summary><div>
+      <table class="ev-table"><thead><tr><th>Criterion</th><th class="num">Weight</th><th>Measured by</th></tr></thead><tbody>${CRITERIA.map((c) =>
+        `<tr><td>${esc(c.label)}</td><td class="num">${c.weight}%</td><td>${esc(c.how)}</td></tr>`).join('')}</tbody></table>
+      <p class="small muted" style="margin-top:10px">Overall score = weighted average of the criteria that apply that month (out of 100). Ratings: ${BANDS.map(([m, l]) => `${l}${m ? ` (${m}+)` : ''}`).join(' · ')}.
+      Working rules: Sunday–Wednesday, 5 hours a day, ${RA_RULES.minHours}–${RA_RULES.maxHours} hours a month, a daily check-out report every work day.</p></div></details>`;
+    if (!evs.length) return `<section class="panel ws-eval">${head}<p class="ws-empty">No evaluation yet. The first monthly evaluation appears here after the month is reviewed.</p>${rules}</section>`;
+    const cur = evs[0], r = evaluate(cur), [, bLabel, bCls] = band(r.total ?? 0);
+    const prev = evs[1] ? evaluate(evs[1]).total : null;
+    const delta = prev != null && r.total != null ? r.total - prev : null;
+    const C = 2 * Math.PI * 52, off = C * (1 - (r.total || 0) / 100);
+    const flags = [];
+    if (cur.hours != null && cur.hours > RA_RULES.maxHours) flags.push(`${cur.hours} h is above the ${RA_RULES.maxHours} h monthly maximum.`);
+    if (cur.hours != null && cur.hours < RA_RULES.minHours) flags.push(`${RA_RULES.minHours - cur.hours} h short of the ${RA_RULES.minHours} h monthly minimum.`);
+    return `<section class="panel ws-eval">${head}
+      <div class="ev-top">
+        <div class="ev-gauge">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Overall score ${r.total ?? 'not available'} out of 100">
+            <circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg ${bCls}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+            <text x="60" y="62" text-anchor="middle" class="big">${r.total ?? '–'}</text><text x="60" y="80" text-anchor="middle" class="sm">out of 100</text>
+          </svg>
+          <span class="badge ${bCls}">${bLabel}</span>
+        </div>
+        <div class="ev-meta">
+          <p class="ev-period">${esc(monthName(cur.period))}</p>
+          ${delta != null ? `<p class="small ${delta >= 0 ? 'form-msg ok' : 'form-msg err'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} points vs ${esc(monthName(evs[1].period))}</p>` : ''}
+          ${cur.evaluator ? `<p class="small muted">Reviewed by ${esc(cur.evaluator)}${cur.reviewed ? ` on ${fmtDate(cur.reviewed)}` : ''}</p>` : ''}
+          ${flags.map((f) => `<p class="small form-msg err">${icon('bell')} ${esc(f)}</p>`).join('')}
+          ${evs.length > 1 ? `<div class="ev-trend" aria-label="Score history">${evs.slice(0, 6).reverse().map((e) => { const t = evaluate(e).total ?? 0; return `<span title="${esc(monthName(e.period))}: ${t}"><i style="height:${Math.max(6, t)}%"></i><small>${esc(String(e.period).slice(5, 7) || e.period)}</small></span>`; }).join('')}</div>` : ''}
+        </div>
+      </div>
+      <ul class="ev-rows">${r.rows.map((c) => `<li${c.s == null ? ' class="na"' : ''}>
+        <div class="ws-prog"><span>${esc(c.label)} <small class="muted">· ${c.weight}%</small></span><b>${c.s == null ? 'n/a' : Math.round(c.s)}</b></div>
+        ${bar(c.s == null ? 0 : Math.round(c.s), c.label)}<p class="small muted">${esc(c.raw)}</p></li>`).join('')}</ul>
+      ${cur.strengths || cur.improve || cur.comments || (cur.goals || []).length ? `<div class="ev-notes">
+        ${cur.strengths ? `<div><h6>Strengths</h6><p>${esc(cur.strengths)}</p></div>` : ''}
+        ${cur.improve ? `<div><h6>To improve</h6><p>${esc(cur.improve)}</p></div>` : ''}
+        ${cur.comments ? `<div><h6>Supervisor comments</h6><p>${esc(cur.comments)}</p></div>` : ''}
+        ${(cur.goals || []).length ? `<div><h6>Goals for next month</h6><ul>${cur.goals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>` : ''}
+      </div>` : ''}
+      ${rules}
+    </section>`;
+  }
+
   /* opts: { who: 'member' | 'admin', labId, name, labEmail, labWhatsapp } */
   function render(box, w, opts) {
     const o = opts || {};
@@ -153,6 +232,7 @@
             <div class="ws-prog"><span>${esc(a.title)}</span><b>${esc(a.current)} / ${esc(a.target)}${a.unit ? ' ' + esc(a.unit) : ''}</b></div>${bar(p, a.title)}</li>`; }).join('')}</ul>` : ''}
         </section>
       </div>
+      ${evaluationHTML(w.evaluations)}
       <section class="panel">
         <h2>Assigned projects</h2>
         ${projects.length ? projects.map(projectHTML).join('') : empty('No projects assigned yet. The lab admin will add your projects, proposal and timeline here.')}
@@ -180,5 +260,5 @@
     }));
   }
 
-  SG.ws = { index, unlockForMember, openForMember, forgetMember, adminKey, openForAdmin, render };
+  SG.ws = { index, unlockForMember, openForMember, forgetMember, adminKey, openForAdmin, render, evaluate, CRITERIA };
 })();

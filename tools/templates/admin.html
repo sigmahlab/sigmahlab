@@ -94,6 +94,14 @@
             <label>Month<input type="month" id="ra-month"></label>
             <p class="status" id="ra-status" role="status" aria-live="polite"></p>
           </div>
+          <details class="ws-proposal" id="ev-gen" style="margin-top:16px">
+            <summary><svg class="ico" aria-hidden="true"><use href="#i-award"/></svg>Monthly performance evaluation figures<svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+            <div>
+              <p class="small muted">Builds this month’s attendance, hours and report figures from the logs below. Add the ratings (1–5), deliverables and comments, then paste it into the <code>"evaluations"</code> list in Anita’s workspace file and run <code>python3 tools/seal_workspaces.py</code>.</p>
+              <div class="row-actions" style="margin-top:10px"><button class="btn btn-secondary btn-sm" type="button" id="ev-build">Build figures for the selected month</button><button class="btn btn-quiet btn-sm" type="button" id="ev-copy" hidden>Copy</button><span class="form-msg" id="ev-msg" role="status" aria-live="polite"></span></div>
+              <pre class="report" id="ev-out" hidden></pre>
+            </div>
+          </details>
 
           <div class="meters">
             <div>

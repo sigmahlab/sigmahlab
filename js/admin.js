@@ -169,6 +169,38 @@
       logMsg.className = 'form-msg ok';
     });
 
+    // ---------- Monthly evaluation figures from the tracker logs ----------
+    $('ev-build').addEventListener('click', () => {
+      const month = monthInput.value, [y, m] = month.split('-').map(Number), today = isoDate(new Date());
+      const logs = loadLogs().filter((l) => l.date.startsWith(month));
+      const byDate = {};
+      logs.forEach((l) => { byDate[l.date] = (byDate[l.date] || 0) + l.hours; });
+      let scheduled = 0, present = 0;
+      for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+        const iso = `${y}-${pad(m)}-${pad(d)}`;
+        if (!RULES.days.includes(dayOf(iso)) || iso > today) continue;
+        scheduled++; if (byDate[iso] > 0) present++;
+      }
+      const hours = Math.round(Object.values(byDate).reduce((s, h) => s + Math.min(RULES.perDay, h), 0) * 10) / 10;
+      const ev = {
+        period: month, hours, scheduled_days: scheduled, days_present: present, days_worked: Object.keys(byDate).length,
+        reports_submitted: new Set(logs.filter((l) => l.source === 'report').map((l) => l.date)).size,
+        milestones_due: 0, milestones_on_time: 0,
+        ratings: { quality: null, communication: null, initiative: null, integrity: null },
+        strengths: '', improve: '', comments: '', goals: [], evaluator: '', reviewed: today,
+      };
+      const out = $('ev-out');
+      out.textContent = JSON.stringify(ev, null, 2) + ',';
+      out.hidden = false; $('ev-copy').hidden = false;
+      const s = SG.ws.evaluate(ev).total;
+      $('ev-msg').textContent = `Figures for ${month}: ${present}/${scheduled} days, ${hours} h. Score so far ${s ?? '–'} (before ratings).`;
+      $('ev-msg').className = 'form-msg ok';
+    });
+    $('ev-copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('ev-out').textContent); $('ev-msg').textContent = 'Copied.'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($('ev-out')); getSelection().removeAllRanges(); getSelection().addRange(r); $('ev-msg').textContent = 'Selected: press Ctrl+C.'; }
+    });
+
     // ---------- Selection emails (opened in the admin's mail app; nothing is stored) ----------
     const selForm = $('sel-form'), selMsg = $('sel-msg');
     const SIGN = '\n\nBest regards,\nSIGMAH Research Lab\nsigmahresearchlab@outlook.com\nhttps://sigmahlab.github.io/sigmahlab/';

@@ -50,6 +50,7 @@ TEMPLATE = {
         "projects": "See _example_project. progress 0-100. timeline stage status: done | current | next | planned.",
         "achievements": "Progress toward goals: {title, current, target, unit}, e.g. {\"title\": \"Papers submitted\", \"current\": 1, \"target\": 2, \"unit\": \"papers\"}.",
         "milestones": "{title, due (YYYY-MM-DD), status: done | in-progress | upcoming, note}.",
+        "evaluations": "Research assistants only: add \"evaluations\": [] to show the monthly performance evaluation. Build each month's figures in the admin panel (tracker > Monthly performance evaluation figures) and add ratings 1-5.",
     },
     "_example_project": {
         "title": "Project title",

@@ -376,6 +376,8 @@
     if (site.address) contact.push(`<li>${icon('pin')}<span>${esc(site.address)}</span></li>`);
     if (site.whatsapp) contact.push(`<li>${icon('wa')}<a href="${waLink(site.whatsapp)}" rel="noopener">WhatsApp ${esc(site.whatsapp)}</a></li>`);
     else if (site.phone) contact.push(`<li>${icon('phone')}<a href="${telLink(site.phone)}">${esc(site.phone)}</a></li>`);
+    const gh = site.socials && site.socials.github;
+    if (gh) contact.push(`<li>${icon('gh')}<a href="${esc(gh)}" rel="noopener">${esc(gh.replace(/^https?:\/\/(www\.)?/, ''))}</a></li>`);
     const socials = SOCIAL.filter(([k]) => site.socials && site.socials[k]).map(([k, label, ic]) =>
       `<li><a href="${esc(site.socials[k])}" rel="noopener" aria-label="${label}" title="${label}">${icon(ic)}</a></li>`).join('');
     const links = MENU.filter(([, , h]) => h !== null).map(([, l, h]) => `<li><a href="${url(h)}">${l}</a></li>`);
@@ -403,6 +405,7 @@
     const left = [];
     if (site.email) left.push(`<a href="mailto:${esc(site.email)}">${icon('mail')}${esc(site.email)}</a>`);
     if (site.whatsapp) left.push(`<a href="${waLink(site.whatsapp)}" rel="noopener">${icon('wa')}WhatsApp</a>`);
+    if (site.socials && site.socials.github) left.push(`<a href="${esc(site.socials.github)}" rel="noopener">${icon('gh')}GitHub</a>`);
     $('util-left').innerHTML = left.join('');
     main.insertAdjacentHTML('afterend', footerHTML(site));
     return site;

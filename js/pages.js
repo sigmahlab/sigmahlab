@@ -605,6 +605,8 @@
     if (site.email) items.push(['mail', 'Email', `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`]);
     if (site.whatsapp) items.push(['wa', 'WhatsApp', `<a href="https://wa.me/${esc(String(site.whatsapp).replace(/[^\d]/g, ''))}" rel="noopener">${esc(site.whatsapp)}</a>`]);
     if (site.phone) items.push(['phone', 'Phone', `<a href="tel:${esc(String(site.phone).replace(/[^\d+]/g, ''))}">${esc(site.phone)}</a>`]);
+    const gh = site.socials && site.socials.github;
+    if (gh) items.push(['gh', 'GitHub', `<a href="${esc(gh)}" rel="noopener">${esc(gh.replace(/^https?:\/\/(www\.)?/, ''))}</a>`]);
     if (site.address) items.push(['pin', 'Address', `<span>${esc(site.address)}</span>`]);
     if (site.office_hours) items.push(['clock', 'Office hours', `<span>${esc(site.office_hours)}</span>`]);
     main.innerHTML = section(`<div class="two-col top">

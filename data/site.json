@@ -1,0 +1,29 @@
+{
+  "$comment": "Site-wide details. The header strip, footer and Contact page read only from here. Leave a value empty (\"\") to hide it. whatsapp/phone: full international number, e.g. +8801XXXXXXXXX. contact_form_endpoint: a Formspree (or similar) form URL; empty = the Contact form opens the visitor's email app instead.",
+  "name": "SIGMAH Research Lab",
+  "short": "SIGMAH",
+  "tagline": "Segmentation, Imaging & Geo-spatial Machine Intelligence for Agriculture and Health",
+  "url": "https://sigmahlab.github.io/sigmahlab/",
+  "email": "sigmahresearchlab@outlook.com",
+  "address": "Mirpur-1, Dhaka, Bangladesh",
+  "whatsapp": "",
+  "phone": "",
+  "office_hours": "",
+  "map_query": "Mirpur-1, Dhaka, Bangladesh",
+  "contact_form_endpoint": "",
+  "socials": {
+    "scholar": "",
+    "github": "https://github.com/sigmahlab",
+    "linkedin": "",
+    "facebook": "",
+    "youtube": ""
+  },
+  "hero": {
+    "eyebrow": "Open to research collaborations",
+    "headline": "Machine learning people can trust",
+    "mission": "Calibrated predictions, careful segmentation and efficient models for health, imaging and the land."
+  },
+  "partners": [],
+  "notice": [],
+  "blog": []
+}

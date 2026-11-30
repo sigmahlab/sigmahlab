@@ -1,0 +1,19 @@
+{
+  "$comment": "Achievements timeline, newest first on the page whatever the order here. date: YYYY-MM or YYYY-MM-DD. type: publication | award | grant | event | other. link: a page on this site (e.g. publications/#pub-<id>) or a full URL. If the list is empty, the Achievements page and its menu item are hidden.",
+  "items": [
+    {
+      "date": "2026-11",
+      "title": "Paper accepted at ICCIT 2026",
+      "text": "Camera-ready version of “Compact Calibrated and Uncertainty Aware Machine Learning for Cardiovascular Disease Prediction” submitted.",
+      "type": "publication",
+      "link": "publications/#pub-iccit-2026-cvd"
+    },
+    {
+      "date": "2025-12",
+      "title": "Paper published at ICCIT 2025",
+      "text": "“A Composite Dual Attention Transformer for Query-Based Instance Segmentation in Autonomous Driving”, Cox’s Bazar, Bangladesh.",
+      "type": "publication",
+      "link": "publications/#pub-iccit-2025-cdat"
+    }
+  ]
+}

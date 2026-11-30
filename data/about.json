@@ -1,0 +1,46 @@
+{
+  "$comment": "Text for the About pages. A page with no content is hidden from the menu automatically. Director's Message also needs a person with group \"director\" in people.json.",
+  "intro": [
+    "SIGMAH Research Lab works on applied machine learning for health, imaging and geo-spatial data. We build risk models that report how sure they are, and segmentation models that find objects and fine structures in medical scans, satellite images and street scenes.",
+    "Across our work we ask one question: can people trust what the model tells them? That leads us to calibration and uncertainty, to careful evaluation, and to compact models and architecture search, so good results don’t depend on the largest possible network."
+  ],
+  "vision": {
+    "statement": "Machine learning people can trust, for health, imaging and the land around us.",
+    "goals": [
+      { "icon": "shield", "title": "Trustworthy predictions", "text": "Models that are calibrated and say how uncertain they are, instead of giving one confident number." },
+      { "icon": "scan", "title": "Fine-grained segmentation", "text": "Finding the small, thin structures that matter in medical, satellite and street images." },
+      { "icon": "cpu", "title": "Efficient models", "text": "Compact models and architecture search, so good results don’t need the largest network." },
+      { "icon": "hand", "title": "Open collaboration", "text": "Working with students, researchers and partners who bring real problems and data." }
+    ],
+    "mission": [
+      "Build models that report how sure they are, through calibration and uncertainty estimates.",
+      "Segment the objects and fine structures that matter in medical scans, satellite images and street scenes.",
+      "Keep models compact, so they can run where they are needed.",
+      "Evaluate carefully and publish what we learn.",
+      "Work openly with students, researchers and partners."
+    ]
+  },
+  "director": {
+    "message": [],
+    "quote": "",
+    "date": "",
+    "person": ""
+  },
+  "ethics": {
+    "purpose": "The ethics committee reviews lab studies that use data about people, such as health records or medical images, before the work begins, and checks that data is handled with consent and care."
+  },
+  "administration": {
+    "units": [
+      { "name": "Lab Operations", "roles": ["Lab HR", "Research Coordinator", "Operations"] },
+      { "name": "Web & Communications", "roles": ["Web Admin", "LinkedIn", "Facebook", "YouTube", "Communications"] }
+    ]
+  },
+  "why": [
+    { "icon": "shield", "title": "Trust comes first", "text": "Every model we build is checked for calibration and reports its uncertainty." },
+    { "icon": "target", "title": "Real problems", "text": "Our work starts from real data: heart-disease risk, satellite images and street scenes." },
+    { "icon": "cpu", "title": "Efficient by design", "text": "We prefer compact models that run where they are needed over the largest possible network." },
+    { "icon": "book", "title": "Published work", "text": "Papers at ICCIT 2025 and ICCIT 2026, with more under submission." },
+    { "icon": "users", "title": "A team across universities", "text": "Members and collaborators study and work at universities in Bangladesh and China." },
+    { "icon": "hand", "title": "Open to collaboration", "text": "Bring a problem, a dataset or a paper idea, and we will work on it with you." }
+  ]
+}

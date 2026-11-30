@@ -1,0 +1,35 @@
+{
+  "$comment": "Join Us cards. open: true shows an Apply button; false shows Closed. form_url: your Google Forms / Tally / Formspree link (fields: name, email, phone, current affiliation, research area, position, experience, CV link, consent). Empty form_url = Apply opens an email to the lab.",
+  "intro": "SIGMAH is open to research collaborations and to students who want to work on machine learning for health, imaging and geo-spatial data. Pick a role below and tell us about yourself.",
+  "items": [
+    {
+      "role": "Research collaboration",
+      "open": true,
+      "summary": "For researchers and groups with a problem, a dataset or a paper idea in our areas.",
+      "requirements": [
+        "A problem, a dataset or a paper idea in one of our research areas",
+        "A short note about you or your group",
+        "Links to earlier work, if you have any"
+      ],
+      "form_url": ""
+    },
+    {
+      "role": "Student researcher / Research assistant",
+      "open": true,
+      "summary": "For students and research assistants who want to work on these questions with the lab.",
+      "requirements": [
+        "Interest in machine learning for health, imaging or remote sensing",
+        "A short note about yourself and what you want to work on",
+        "Links to your work: GitHub, papers or projects"
+      ],
+      "form_url": ""
+    },
+    {
+      "role": "Team HAVEN member",
+      "open": false,
+      "summary": "Team HAVEN is a research team that works with the lab on its projects.",
+      "requirements": [],
+      "form_url": ""
+    }
+  ]
+}

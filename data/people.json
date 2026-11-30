@@ -1,0 +1,452 @@
+{
+  "$comment": "Single source for the People page, every profile (people/<id>/) and the area pages. group: director | advisor | supervisor | lead | researcher | coordinator | hr | ra | intern | haven | alumni. id: the profile address; after adding a person run python3 tools/build.py. A role entry with \"vacant\": true is a placeholder: put in the person's details and remove \"vacant\". committee_role: head | member | \"\" (Ethics Committee page). admin_roles: e.g. [\"Web Admin\", \"LinkedIn\"] (Lab Administration page). areas: research-area slugs. photo: 1:1 image path, e.g. assets/people/<id>.jpg (missing = initials). email and links show on the profile only when filled. links: scholar = the user= value or full URL, orcid = 0000-0000-0000-0000, researchgate = the name after researchgate.net/profile/, github = username, linkedin = the part after linkedin.com/in/. education: [{\"degree\": \"\", \"institution\": \"\", \"year\": \"\"}]. progress: [{\"title\": \"\", \"percent\": 0-100, \"note\": \"\", \"updated\": \"YYYY-MM-DD\"}].",
+  "groups": [
+    {
+      "id": "director",
+      "name": "Director",
+      "chip": "Director"
+    },
+    {
+      "id": "advisor",
+      "name": "Advisors",
+      "chip": "Advisors",
+      "note": "Guide the lab’s research direction."
+    },
+    {
+      "id": "supervisor",
+      "name": "Supervisors",
+      "chip": "Supervisors",
+      "note": "Supervise research projects and students."
+    },
+    {
+      "id": "lead",
+      "name": "Lead Researchers",
+      "chip": "Leads",
+      "note": "Lead research projects from idea to paper."
+    },
+    {
+      "id": "researcher",
+      "name": "Researchers",
+      "chip": "Researchers",
+      "note": "Carry out the lab’s research."
+    },
+    {
+      "id": "coordinator",
+      "name": "Research Coordination",
+      "chip": "Coordination",
+      "note": "Keeps projects, schedules and people in step."
+    },
+    {
+      "id": "hr",
+      "name": "Lab HR",
+      "chip": "Lab HR",
+      "note": "Looks after people, onboarding and records."
+    },
+    {
+      "id": "ra",
+      "name": "Research Assistants",
+      "chip": "Research Assistants"
+    },
+    {
+      "id": "intern",
+      "name": "Interns",
+      "chip": "Interns"
+    },
+    {
+      "id": "haven",
+      "name": "Team HAVEN",
+      "chip": "Team HAVEN",
+      "note": "A research team that works with the lab."
+    },
+    {
+      "id": "alumni",
+      "name": "Alumni",
+      "chip": "Alumni"
+    }
+  ],
+  "people": [
+    {
+      "id": "lab-advisor",
+      "vacant": true,
+      "name": "To be announced",
+      "group": "advisor",
+      "title": "Lab Advisor",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "supervisor",
+      "vacant": true,
+      "name": "To be announced",
+      "group": "supervisor",
+      "title": "Supervisor",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "lead-researcher",
+      "vacant": true,
+      "name": "To be announced",
+      "group": "lead",
+      "title": "Lead Researcher",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "researcher",
+      "vacant": true,
+      "name": "To be announced",
+      "group": "researcher",
+      "title": "Researcher",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "research-coordinator",
+      "vacant": true,
+      "name": "To be announced",
+      "group": "coordinator",
+      "title": "Research Coordinator",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "lab-hr",
+      "vacant": true,
+      "name": "To be announced",
+      "group": "hr",
+      "title": "Lab HR",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "anita-tasnim-proma",
+      "name": "Anita Tasnim Proma",
+      "group": "ra",
+      "title": "Research Assistant",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "lubna-jahan-tasrin-ananna",
+      "name": "Lubna Jahan Tasrin Ananna",
+      "group": "intern",
+      "title": "Research Intern",
+      "degree": "",
+      "institution": "",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [],
+      "progress": []
+    },
+    {
+      "id": "abdullah-al-bary-voban",
+      "name": "Abdullah Al Bary Voban",
+      "group": "haven",
+      "title": "Team Leader",
+      "degree": "",
+      "institution": "Nanjing University of Information Science and Technology (NUIST), China",
+      "department": "",
+      "areas": [
+        "image-segmentation",
+        "medical-imaging",
+        "geo-spatial-and-remote-sensing",
+        "efficient-model-design"
+      ],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "abvoban",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [
+        "Deep learning",
+        "Medical image segmentation",
+        "Remote sensing segmentation",
+        "NAS",
+        "Mamba",
+        "Transformers",
+        "Python",
+        "PyTorch"
+      ],
+      "progress": []
+    },
+    {
+      "id": "shahriar-hossain-joy",
+      "name": "Shahriar Hossain Joy",
+      "group": "haven",
+      "title": "Member",
+      "degree": "",
+      "institution": "University of Rajshahi",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "muhammadshahriar36",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [
+        "Python",
+        "SQL",
+        "Machine learning",
+        "Deep learning",
+        "NLP",
+        "Streamlit",
+        "Web scraping"
+      ],
+      "progress": []
+    },
+    {
+      "id": "niaz-uddin-abir",
+      "name": "Niaz Uddin Abir",
+      "group": "haven",
+      "title": "Member",
+      "degree": "",
+      "institution": "Daffodil International University",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "niaz-abir",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [
+        "Web development",
+        "Machine learning",
+        "Deep learning"
+      ],
+      "progress": []
+    },
+    {
+      "id": "upal-barua",
+      "name": "Upal Barua",
+      "group": "haven",
+      "title": "Member",
+      "degree": "",
+      "institution": "East Delta University",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "upalbarua",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [
+        "Web development",
+        "Machine learning",
+        "Deep learning"
+      ],
+      "progress": []
+    },
+    {
+      "id": "pitom-ghosh",
+      "name": "Pitom Ghosh",
+      "group": "haven",
+      "title": "Member",
+      "degree": "",
+      "institution": "Shahjalal University of Science and Technology (SUST)",
+      "department": "",
+      "areas": [],
+      "committee_role": "",
+      "admin_roles": [],
+      "photo": "",
+      "email": "",
+      "links": {
+        "scholar": "",
+        "orcid": "",
+        "researchgate": "",
+        "github": "Pitom-094",
+        "linkedin": ""
+      },
+      "bio": "",
+      "education": [],
+      "interests": [],
+      "skills": [
+        "C",
+        "C++",
+        "Java",
+        "Python",
+        "React",
+        "Node.js",
+        "SQL",
+        "MongoDB"
+      ],
+      "progress": []
+    }
+  ]
+}

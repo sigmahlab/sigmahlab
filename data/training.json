@@ -1,0 +1,6 @@
+{
+  "$comment": "Training programmes. While the list is empty, the Training page shows an 'Upcoming programmes' notice and an interest form. Programme fields: title, level, duration, mode (Online | Onsite | Hybrid), dates, seats, fee (\"Free\" or an amount), summary, register_url. interest_form_url: optional external form; empty = the interest form opens an email to the lab.",
+  "programmes": [],
+  "interest_form_url": "",
+  "topics": ["Python for machine learning", "Deep learning with PyTorch", "Image segmentation", "Writing a research paper"]
+}

@@ -85,7 +85,7 @@
     const pr = pct(p.progress != null ? p.progress : (tl.length ? (done.length / tl.length) * 100 : 0));
     return `<article class="ws-project">
       <div class="ws-ph">
-        <div><h4>${esc(p.title || 'Project')}</h4>
+        <div><h4>${p.title ? esc(p.title) : '<span class="muted">Title not added yet</span>'}</h4>
           <p class="small muted">${p.start || p.end ? `${p.start ? fmtDate(p.start) : '…'} – ${p.end ? fmtDate(p.end) : '…'}` : ''}</p></div>
         <span class="badge ${p.status === 'completed' ? 'b-green' : 'b-orange'}">${p.status === 'completed' ? 'Completed' : 'Ongoing'}</span>
       </div>

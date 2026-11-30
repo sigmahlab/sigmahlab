@@ -676,12 +676,17 @@
 
         <fieldset class="wide tick-box">
           <legend>Terms &amp; Conditions</legend>
-          <div class="terms-box" id="terms-box" tabindex="0" role="region" aria-label="Terms and conditions, scroll to read">
-            <ol>${terms.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-            <p class="small muted">Version ${esc(terms.version)}</p>
-          </div>
-          <p class="small muted" id="terms-hint">${icon('arrow')} Scroll to the end of the terms to unlock the tick box.</p>
-          <label class="check"><input type="checkbox" name="terms" disabled> <span>I have read and agree to the Terms &amp; Conditions, and I agree that SIGMAH Research Lab may keep these details to review my application.</span></label>
+          <details class="terms-acc" id="terms-acc">
+            <summary>${icon('file')}<span>Read the Terms &amp; Conditions${terms.nda ? ' and Non-Disclosure Agreement (NDA)' : ''}</span>${icon('chev', 'ico chev')}</summary>
+            <div class="terms-box" id="terms-box" tabindex="0" role="region" aria-label="Terms and conditions, scroll to read">
+              <h4>Terms &amp; Conditions</h4>
+              <ol>${terms.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+              ${terms.nda ? `<h4>${esc(terms.nda.title)}</h4>${terms.nda.intro ? `<p>${esc(terms.nda.intro)}</p>` : ''}<ol>${terms.nda.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
+              <p class="small muted">Version ${esc(terms.version)}</p>
+            </div>
+          </details>
+          <p class="small muted" id="terms-hint">${icon('arrow')} Open the terms above and read them to the end to unlock the tick box.</p>
+          <label class="check"><input type="checkbox" name="terms" disabled> <span>I have read and agree to the Terms &amp; Conditions${terms.nda ? ' and the Non-Disclosure Agreement (NDA)' : ''}, and I agree that SIGMAH Research Lab may keep these details to review my application.</span></label>
         </fieldset>
 
         <div class="wide row-actions">
@@ -776,21 +781,26 @@
     }
     // Terms: unlock the tick box only after the whole text has been scrolled through
     const tBox = main.querySelector('#terms-box'), tCheck = f.elements.terms, tHint = main.querySelector('#terms-hint');
+    const tAcc = main.querySelector('#terms-acc');
     const unlock = () => {
-      if (!tCheck.disabled) return;
+      if (!tCheck.disabled || !tAcc.open) return;
       if (tBox.scrollTop + tBox.clientHeight >= tBox.scrollHeight - 6) {
         tCheck.disabled = false; tHint.innerHTML = `${icon('check')} Thanks for reading. You can now tick the box.`; tHint.className = 'small form-msg ok';
       }
     };
     tBox.addEventListener('scroll', unlock, { passive: true });
-    requestAnimationFrame(unlock); // nothing to scroll on very tall screens
+    tAcc.addEventListener('toggle', () => {
+      if (!tAcc.open) return;
+      if (tCheck.disabled) { tHint.innerHTML = `${icon('arrow')} Scroll to the end of the terms to unlock the tick box.`; tHint.className = 'small muted'; }
+      requestAnimationFrame(unlock); // nothing to scroll on very tall screens
+    });
 
     function missing() {
       const left = [];
       const rc = respChecks();
       if (!f.elements.role.value) left.push('choose a role');
       else if (rc.some((c) => !c.checked)) left.push(`tick all ${rc.length} responsibilities`);
-      if (!tCheck.checked) left.push(tCheck.disabled ? 'read the terms to the end and tick the box' : 'tick the terms box');
+      if (!tCheck.checked) left.push(tCheck.disabled ? (tAcc.open ? 'read the terms to the end and tick the box' : 'open the terms, read them to the end and tick the box') : 'tick the terms box');
       return left;
     }
     function update() {
@@ -822,7 +832,7 @@
       const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Nationality', 'nationality'], ['Institution', 'institution'],
         ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['About', 'about']];
       const accepted = `Accepted all ${role.responsibilities.length} responsibilities for ${role.role}`;
-      const agreed = `Agreed to the Terms & Conditions (version ${terms.version})`;
+      const agreed = `Agreed to the Terms & Conditions${terms.nda ? ' and the Non-Disclosure Agreement (NDA)' : ''} (version ${terms.version})`;
       const photoName = `photo-${slugify(v('name')) || 'applicant'}.jpg`;
       if (site.registration_form_endpoint) {
         msg.textContent = 'Sending…'; msg.className = 'form-msg';

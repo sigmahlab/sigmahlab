@@ -92,7 +92,22 @@
     }
   ],
   "terms": {
-    "version": "2026-11-30",
+    "version": "2026-11-30.2",
+    "nda": {
+      "title": "Non-Disclosure Agreement (NDA)",
+      "intro": "By applying, and if you join the lab, you agree to keep the lab's confidential information private as follows.",
+      "items": [
+        "Confidential information means any non-public information you receive through the lab, including unpublished research ideas, datasets (especially medical, health or other personal data), code, trained models and weights, experiment results, paper drafts and reviews, and information about the lab's partners.",
+        "You use confidential information only for your work with the lab, and you do not share it with anyone outside the lab without the lab's written permission.",
+        "You do not publish, present, upload to public repositories (such as GitHub or Hugging Face) or post on social media any confidential information without the lab's approval.",
+        "You do not put confidential data into public AI tools or online services that may store it or train on it.",
+        "You keep confidential information secure, using password-protected devices and only storage the lab approves, and you tell the lab at once if anything is lost or shared by mistake.",
+        "You handle personal and patient data only under its data-use agreement and the law, and you never try to identify the people in it.",
+        "When your membership ends, you return or permanently delete all confidential information you hold and confirm this to the lab in writing.",
+        "These duties continue after your membership ends, until the information becomes public through no fault of yours.",
+        "This NDA does not cover information that is already public, that you knew before joining, or that you are required by law to disclose; in the last case you tell the lab first where the law allows."
+      ]
+    },
     "items": [
       "The information you give in this form is true and complete. False information can end your application or membership.",
       "SIGMAH Research Lab uses your details and photo only to review your application and, if you join, to set up your member profile. Your phone number and email are not published on the website unless you agree.",

@@ -241,17 +241,29 @@
     .gh svg { width: 18px; height: 18px; }
 
     /* Footer */
-    .site-footer { background: var(--accent-darkest); color: var(--on-dark-muted); padding: var(--s7) 0 var(--s6); font-size: 0.9375rem; }
-    .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--s6); }
-    .foot-grid h2 { margin: 0 0 var(--s3); color: var(--on-dark); font: 600 0.8125rem/1.3 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; }
-    .foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .site-footer { background: #0D0C24; color: var(--on-dark-muted); padding: var(--s8) 0 var(--s5); font-size: 0.9375rem; border-top: 1px solid #23214D; }
+    .foot-grid { display: grid; grid-template-columns: 1.6fr 0.9fr 0.9fr 0.9fr 1.6fr; gap: var(--s6); }
+    .foot-grid h2 { margin: 0 0 var(--s4); color: #fff; font: 700 0.8125rem/1.3 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+    .foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     .foot-grid li { min-height: 28px; display: flex; align-items: center; }
-    .foot-grid a, .foot-base a { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; }
-    .foot-grid a:hover, .foot-base a:hover { color: var(--on-dark); text-decoration: underline; }
-    .foot-brand b { display: block; color: var(--on-dark); font: 600 1.375rem/1.2 var(--font-display); }
-    .foot-brand p { margin-top: var(--s3); max-width: 34ch; }
-    .foot-base { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid rgba(195, 193, 230, 0.25); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); font-size: 0.875rem; }
-    @media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
+    .foot-grid a, .foot-grid button, .foot-base a { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; transition: color .2s; }
+    .foot-grid a:hover, .foot-grid button:hover, .foot-base a:hover { color: #fff; }
+    .foot-logo { gap: var(--s3); color: #fff !important; font: 400 1.25rem/1.2 var(--font-display); }
+    .foot-logo b { font-weight: 600; color: #B9B3F2; }
+    .foot-logo .brand-mark { width: 36px; height: 36px; }
+    .foot-brand p { margin-top: var(--s4); max-width: 38ch; line-height: 1.65; }
+    .foot-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--s5); padding: 7px 14px; border-radius: var(--r-md); border: 1px solid rgba(76, 200, 140, 0.35); background: rgba(76, 200, 140, 0.08); color: #7FE0B0; font-size: 0.875rem; font-weight: 500; }
+    .foot-pill i { width: 8px; height: 8px; border-radius: 50%; background: #4CC88C; box-shadow: 0 0 0 3px rgba(76, 200, 140, 0.2); }
+    .foot-social { display: flex !important; gap: var(--s2) !important; margin-top: var(--s5) !important; }
+    .foot-social a { justify-content: center; width: 36px; height: 36px; border-radius: var(--r-md); border: 1px solid #2A2858; }
+    .foot-social a:hover { border-color: #B9B3F2; }
+    .foot-social .ico { width: 18px; height: 18px; margin: 0; }
+    .foot-contact li { align-items: flex-start !important; gap: 10px; }
+    .foot-contact .ico { width: 16px; height: 16px; margin-top: 6px; flex: none; }
+    .foot-contact a { overflow-wrap: anywhere; }
+    .foot-base { margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid #23214D; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); font-size: 0.8125rem; color: #8A88B8; }
+    @media (max-width: 1000px) { .foot-grid { grid-template-columns: repeat(4, 1fr); } .foot-brand { grid-column: 1 / -1; } }
+    @media (max-width: 640px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 
     /* ---------- Dialogs ---------- */
     dialog { width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: 0 32px 64px -24px rgba(11, 27, 51, 0.45); }
@@ -822,29 +834,50 @@
     <div class="wrap">
       <div class="foot-grid">
         <div class="foot-brand">
-          <b>Sigmah Research Lab</b>
-          <p>Machine learning research for health and imaging.</p>
+          <a class="foot-logo" href="#top" data-go="home"><span class="brand-mark" aria-hidden="true">Σ</span><span><b>Sigmah</b> Research Lab</span></a>
+          <p>Sigmah Research Lab works on machine learning for health and imaging: models that are accurate, efficient and honest about how sure they are.</p>
+          <span class="foot-pill"><i aria-hidden="true"></i>Open to research collaborations</span>
+          <ul class="foot-social" aria-label="Sigmah online">
+            <li><a href="https://github.com/sigmahlab" rel="noopener" aria-label="GitHub"><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg></a></li>
+            <li><a href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab" aria-label="Email"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></a></li>
+          </ul>
         </div>
         <div>
-          <h2>This site</h2>
+          <h2>Quick links</h2>
           <ul>
-            <li><a href="#research" data-go="home">Research</a></li>
+            <li><a href="#top" data-go="home">Home</a></li>
+            <li><a href="#research" data-go="home">Research Areas</a></li>
             <li><a href="#projects" data-go="home">Projects</a></li>
             <li><a href="#publications" data-go="home">Publications</a></li>
-            <li><a href="#team" data-go="team">Team members</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Resources</h2>
+          <ul>
+            <li><button type="button" data-info="notice">Notice</button></li>
+            <li><button type="button" data-info="blog">Blog</button></li>
+            <li><button type="button" data-info="news">News</button></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Connect</h2>
+          <ul>
+            <li><a href="#team" data-go="team">Team</a></li>
+            <li><a href="#join" data-go="home">Work with us</a></li>
+            <li><button type="button" data-login="member">Member Login</button></li>
           </ul>
         </div>
         <div>
           <h2>Contact</h2>
-          <ul>
-            <li><a href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>sigmahresearchlab@outlook.com</a></li>
-            <li><a href="https://github.com/sigmahlab" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg>github.com/sigmahlab</a></li>
+          <ul class="foot-contact">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab">sigmahresearchlab<wbr>@outlook.com</a></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg><a href="https://github.com/sigmahlab" rel="noopener">github.com/sigmahlab</a></li>
           </ul>
         </div>
       </div>
       <div class="foot-base">
         <span>© 2026 Sigmah Research Lab. All rights reserved.</span>
-        <a href="#top" data-go="home">Back to top</a>
+        <a href="#top" data-go="home">Back to top ↑</a>
       </div>
     </div>
   </footer>

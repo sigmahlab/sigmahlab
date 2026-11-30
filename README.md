@@ -5,6 +5,13 @@ One-page site for the lab: research areas, publications, team (including Team HA
 - **Live:** https://sigmahlab.github.io/sigmahlab/
 - **Accent:** indigo `#3D3A8F`
 
+## Pages
+
+The site is one file with page routes: About (`#/`), Research (`#/research`), Publications (`#/publications`), People (`#/people`), News (`#/news`), Opportunities (`#/opportunities`). Light/dark theme toggle in the top bar.
+
+- **Publications:** edit the `PUBS` list near the top of the script in `index.html` (`cat` journal/conference, `year`, `abbr`, `title`, `venue`, `status`: published / accepted / camera / review / submitted). The About page and Publications page both read it.
+- **News:** edit the `NEWS` list in the same place. About shows the latest three.
+
 ## Privacy
 
 The team is on its own view (`#team`, linked from the footer and "Work with us"), not on the home page. It shows only name, role, university, skills and GitHub link for each person. No personal emails, phone numbers or chat IDs go on the site; the only address shown is the lab's own `sigmahresearchlab@outlook.com`.

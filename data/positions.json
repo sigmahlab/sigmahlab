@@ -1,10 +1,11 @@
 {
-  "$comment": "Join Us cards. open: true shows an Apply button; false shows Closed. form_url: your Google Forms / Tally / Formspree link (fields: name, email, phone, current affiliation, research area, position, experience, CV link, consent). Empty form_url = Apply opens an email to the lab.",
+  "$comment": "Join Us cards and the application form (register/). open: true shows an Apply button that opens the application form with apply_as already chosen; false shows Closed. form_url: an external form (overrides the built-in one). application_roles: the roles in the form's 'Apply for' list; each role's responsibilities must all be ticked before the applicant can apply. terms: shown in a box the applicant must scroll through and tick; change 'version' whenever you edit the terms.",
   "intro": "SIGMAH is open to research collaborations and to students who want to work on machine learning for health, imaging and geo-spatial data. Pick a role below and tell us about yourself.",
   "items": [
     {
       "role": "Research collaboration",
       "open": true,
+      "apply_as": "Research collaborator",
       "summary": "For researchers and groups with a problem, a dataset or a paper idea in our areas.",
       "requirements": [
         "A problem, a dataset or a paper idea in one of our research areas",
@@ -16,6 +17,7 @@
     {
       "role": "Student researcher / Research assistant",
       "open": true,
+      "apply_as": "Research Assistant",
       "summary": "For students and research assistants who want to work on these questions with the lab.",
       "requirements": [
         "Interest in machine learning for health, imaging or remote sensing",
@@ -27,9 +29,79 @@
     {
       "role": "Team HAVEN member",
       "open": false,
+      "apply_as": "Team HAVEN member",
       "summary": "Team HAVEN is a research team that works with the lab on its projects.",
       "requirements": [],
       "form_url": ""
     }
-  ]
+  ],
+  "application_roles": [
+    {
+      "role": "Research Assistant",
+      "responsibilities": [
+        "Work Sunday to Wednesday, 5 hours a day (80 to 100 hours a month).",
+        "Check in and check out on the lab dashboard every work day and send the daily report.",
+        "Help with experiments, data preparation and literature reviews as assigned.",
+        "Keep accurate records of your work and results.",
+        "Keep lab data, code and unpublished results confidential."
+      ]
+    },
+    {
+      "role": "Research Intern",
+      "responsibilities": [
+        "Work on the tasks your supervisor assigns and report your progress every week.",
+        "Learn the lab's tools and workflow (Python, PyTorch, Git).",
+        "Keep notes of what you try and what you find.",
+        "Keep lab data, code and unpublished results confidential."
+      ]
+    },
+    {
+      "role": "Researcher",
+      "responsibilities": [
+        "Lead or contribute to a research project from idea to paper.",
+        "Design experiments, analyse results and write up the findings.",
+        "Share code and results with the team and review others' work.",
+        "Report results honestly and cite all sources; no plagiarism or made-up data.",
+        "Keep lab data, code and unpublished results confidential."
+      ]
+    },
+    {
+      "role": "Team HAVEN member",
+      "responsibilities": [
+        "Take part in Team HAVEN projects and meetings.",
+        "Deliver your assigned parts on time and tell the team early about problems.",
+        "Share your code through the lab's GitHub.",
+        "Keep lab data, code and unpublished results confidential."
+      ]
+    },
+    {
+      "role": "Research collaborator",
+      "responsibilities": [
+        "Bring a defined problem, dataset or paper idea and agree the goals with the lab.",
+        "Share data only where you have the right to share it.",
+        "Agree authorship and credit with the lab before the work starts.",
+        "Keep shared data and unpublished results confidential."
+      ]
+    },
+    {
+      "role": "Other",
+      "responsibilities": [
+        "Describe how you want to contribute in the 'About you' field.",
+        "Keep lab data, code and unpublished results confidential."
+      ]
+    }
+  ],
+  "terms": {
+    "version": "2026-11-30",
+    "items": [
+      "The information you give in this form is true and complete. False information can end your application or membership.",
+      "SIGMAH Research Lab uses your details and photo only to review your application and, if you join, to set up your member profile. Your phone number and email are not published on the website unless you agree.",
+      "Sending this form does not guarantee a place. The lab may ask for an interview or a short task, and may decline any application.",
+      "Members follow the lab's code of conduct: respect for everyone, honest research, and no plagiarism or made-up data.",
+      "Lab data, code and unpublished results are confidential and stay with the lab unless the lab agrees otherwise.",
+      "Authorship and credit on papers are decided by each person's actual contribution, following common research practice.",
+      "Either you or the lab can end your membership. When you leave, you return or delete any lab data you hold.",
+      "These terms may change. Members are told about any change before it applies to them."
+    ]
+  }
 }

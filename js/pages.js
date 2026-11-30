@@ -537,74 +537,235 @@
   async function join() {
     const [pos, site] = await Promise.all([data('positions'), data('site')]);
     const list = pos.items.slice().sort((a, b) => (b.open ? 1 : 0) - (a.open ? 1 : 0));
-    const mail = (role) => `mailto:${site.email}?subject=${encodeURIComponent('Application: ' + role)}&body=${encodeURIComponent(
-      `Position: ${role}\nName:\nEmail:\nPhone:\nCurrent affiliation:\nResearch area:\nExperience:\nCV link:\n\nI agree that SIGMAH Research Lab may keep these details to review my application.`)}`;
     main.innerHTML = section(`${heading('Open Roles', { sub: esc(pos.intro || '') })}
       <ul class="info-grid">${list.map((r) => `<li><article class="role-card">
         <div class="top"><h3>${esc(r.role)}</h3><span class="badge ${r.open ? 'b-green' : 'b-grey'}">${r.open ? 'Open' : 'Closed'}</span></div>
         ${r.summary ? `<p class="muted">${esc(r.summary)}</p>` : ''}
         ${r.requirements && r.requirements.length ? `<ul class="req">${r.requirements.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
         <div class="foot">${r.open
-          ? `<a class="btn btn-primary" href="${esc(r.form_url || mail(r.role))}"${r.form_url ? ' rel="noopener"' : ''}>Apply ${icon(r.form_url ? 'ext' : 'send')}</a>${r.form_url ? '' : '<span class="small muted">Opens an email to the lab</span>'}`
+          ? `<a class="btn btn-primary" href="${esc(r.form_url || url(`register/?role=${encodeURIComponent(r.apply_as || r.role)}`))}"${r.form_url ? ' rel="noopener"' : ''}>Apply ${icon(r.form_url ? 'ext' : 'arrow')}</a>`
           : '<span class="btn btn-disabled" aria-disabled="true">Closed</span>'}</div>
       </article></li>`).join('')}</ul>`) +
       section(`<div class="notice-box"><span class="dlg-icon">${icon('user', '')}</span><div><h3>Want to become a lab member?</h3><p>Fill in the member registration form. Once it is reviewed you get a passcode to log in to the member dashboard.</p><div class="btn-row" style="margin-top:14px"><a class="btn btn-primary" href="${url('register/')}">Register as a member ${arrow}</a></div></div></div>
         <div class="notice-box" style="margin-top:20px"><span class="dlg-icon">${icon('chat', '')}</span><div><h3>Not sure which role fits?</h3><p>Write to us at <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> with your idea, a little about yourself and links to your work.</p></div></div>`, 'soft');
   }
 
-  // ---------- Member registration ----------
+  // ---------- Member registration / application form ----------
+  /* Nationality list: data/nationalities.json (built from the open mledoze/countries dataset, ODbL);
+     if it can't be loaded, the browser's own list of country names (Intl.DisplayNames) is used instead. */
+  async function loadNationalities(sel, note) {
+    const fill = (items, src) => {
+      sel.innerHTML = '<option value="">Select your nationality</option>' +
+        items.map((x) => `<option value="${esc(x.value)}">${esc(x.text)}</option>`).join('') + '<option value="Other / Stateless">Other / Stateless</option>';
+      sel.disabled = false;
+      note.textContent = src;
+    };
+    try {
+      const items = (await data('nationalities')).items.map((c) => ({
+        value: `${c.nationality} (${c.country})`, text: `${c.flag ? c.flag + '  ' : ''}${c.nationality} (${c.country})` }));
+      if (items.length < 100) throw new Error('short list');
+      fill(items, '');
+    } catch (err) {
+      const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+      const skip = new Set(['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA', 'CQ']);
+      const items = [];
+      for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+        const code = String.fromCharCode(a, b);
+        let name = '';
+        try { name = dn.of(code); } catch (e) { name = ''; }
+        if (name && name !== code && !skip.has(code) && !/Unknown/.test(name)) items.push({ value: name, text: name });
+      }
+      fill(items.sort((x, y) => x.value.localeCompare(y.value)), 'Showing country names (the nationality list could not be loaded).');
+    }
+  }
+  /* Photo: cropped to a centred square and resized to 600 × 600 JPEG in the browser. */
+  async function squarePhoto(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(bmp.width, bmp.height), size = Math.min(600, s);
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, size, size);
+    return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
+  }
   async function register() {
     const [site, pos, areaD] = await Promise.all([data('site'), data('positions'), data('areas')]);
     const areas = withSlug(areaD.items);
-    const roles = ['Research Assistant', 'Research Intern', 'Researcher', 'Team HAVEN member', 'Research collaborator', 'Other'];
-    const opt = (list) => list.map((v) => `<option>${esc(v)}</option>`).join('');
-    main.innerHTML = section(`<div class="two-col top">
-      <div>${heading('Become a Member', { split: 2, sub: 'Tell us about yourself and what you would like to work on. The lab reviews every registration and replies by email.' })}
+    const roles = pos.application_roles || [];
+    const terms = pos.terms || { version: '', items: [] };
+    const wanted = new URLSearchParams(location.search).get('role');
+    const opt = (list, pick) => list.map((v) => `<option${v === pick ? ' selected' : ''}>${esc(v)}</option>`).join('');
+    main.innerHTML = section(`<div class="two-col top apply-layout">
+      <div>${heading('Apply to Join', { split: 2, sub: 'Tell us about yourself and the role you want. Read the responsibilities and the terms carefully: you tick each one before you can apply.' })}
         <ol class="numbered" style="margin-top:8px">
-          <li><p><b>Register</b> with this form.</p></li>
-          <li><p><b>We review it</b> and may ask for a short call.</p></li>
-          <li><p><b>You get a member passcode</b> by email, and use <b>Log in</b> at the top of the site to open your dashboard.</p></li>
+          <li><p><b>Fill in the form</b>, add a photo and pick the role you want.</p></li>
+          <li><p><b>Tick every responsibility</b> for that role and accept the terms.</p></li>
+          <li><p><b>We review it</b>, may ask for a short call, and reply by email with your member passcode if you are accepted.</p></li>
         </ol>
-        <p class="small muted" style="margin-top:20px">Registering does not create an account straight away. Your details are used only to review your registration${pos.items.some((r) => r.open) ? `; see the <a href="${url('join/')}">open roles</a> too` : ''}.</p>
+        <p class="small muted" style="margin-top:20px">Applying does not create an account straight away.${pos.items.some((r) => r.open) ? ` See the <a href="${url('join/')}">open roles</a>.` : ''}</p>
       </div>
       <form class="card form-grid" id="reg-form" novalidate>
+        <div class="wide photo-up">
+          <div class="ph-preview" id="ph-prev" aria-hidden="true">${icon('user', '')}</div>
+          <div>
+            <b class="ph-title">Photo <small>(optional)</small></b>
+            <div class="btn-row" style="gap:8px;margin-top:8px">
+              <label class="btn btn-secondary btn-sm" for="ph-input">${icon('file')}<span id="ph-btn-text">Upload photo</span></label>
+              <input class="sr-only" id="ph-input" type="file" accept="image/jpeg,image/png,image/webp">
+              <button type="button" class="btn btn-quiet btn-sm" id="ph-remove" hidden>Remove</button>
+            </div>
+            <p class="small muted" id="ph-note" style="margin-top:6px">JPG, PNG or WebP, up to 5 MB. A clear, front-facing photo with a plain background. It is used on your profile if you join.</p>
+          </div>
+        </div>
         <label>Full name<input name="name" autocomplete="name" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" required></label>
         <label>Phone / WhatsApp <small>(optional)</small><input name="phone" type="tel" autocomplete="tel" placeholder="+880…"></label>
+        <label>Nationality<select name="nationality" required disabled><option value="">Loading nationalities…</option></select><small class="muted" id="nat-note"></small></label>
         <label>University / Institution<input name="institution" autocomplete="organization" required></label>
         <label>Department <small>(optional)</small><input name="department"></label>
         <label>Current status<select name="status">${opt(['Undergraduate student', 'Master’s student', 'PhD student', 'Graduate', 'Researcher / Faculty', 'Industry', 'Other'])}</select></label>
-        <label>Join as<select name="role">${opt(roles)}</select></label>
-        <label>Research area<select name="area">${opt(areas.map((a) => a.name).concat('Not sure yet'))}</select></label>
+        <label>Apply for<select name="role" required><option value="">Choose a role</option>${opt(roles.map((r) => r.role), wanted)}</select></label>
+        <label class="wide">Research area<select name="area">${opt(areas.map((a) => a.name).concat('Not sure yet'))}</select></label>
         <label>GitHub <small>(optional)</small><input name="github" placeholder="username or link"></label>
         <label>LinkedIn / Scholar / ORCID <small>(optional)</small><input name="profile" placeholder="link"></label>
         <label class="wide">CV link <small>(optional)</small><input name="cv" type="url" placeholder="https://…"></label>
         <label class="wide">About you and what you want to work on<textarea name="about" rows="5" required></textarea></label>
-        <label class="wide check"><input type="checkbox" name="consent" required> <span>I agree that SIGMAH Research Lab may keep these details to review my registration.</span></label>
-        <div class="wide row-actions"><button class="btn btn-primary" type="submit">Submit registration ${icon('send')}</button><span class="form-msg" id="reg-msg" role="status" aria-live="polite"></span></div>
-        ${site.registration_form_endpoint ? '' : `<p class="wide small muted">This opens your email app with your registration ready to send to ${esc(site.email)}.</p>`}
+
+        <fieldset class="wide tick-box" id="resp-box" hidden>
+          <legend>Job responsibilities: <span id="resp-role"></span></legend>
+          <p class="small muted">Read each one carefully and tick it to accept.</p>
+          <ul class="tick-list" id="resp-list"></ul>
+          <p class="small" id="resp-count"></p>
+        </fieldset>
+
+        <fieldset class="wide tick-box">
+          <legend>Terms &amp; Conditions</legend>
+          <div class="terms-box" id="terms-box" tabindex="0" role="region" aria-label="Terms and conditions, scroll to read">
+            <ol>${terms.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+            <p class="small muted">Version ${esc(terms.version)}</p>
+          </div>
+          <p class="small muted" id="terms-hint">${icon('arrow')} Scroll to the end of the terms to unlock the tick box.</p>
+          <label class="check"><input type="checkbox" name="terms" disabled> <span>I have read and agree to the Terms &amp; Conditions, and I agree that SIGMAH Research Lab may keep these details to review my application.</span></label>
+        </fieldset>
+
+        <div class="wide row-actions">
+          <button class="btn btn-primary" type="submit" id="apply-btn" aria-disabled="true" aria-describedby="reg-msg">Apply ${icon('send')}</button>
+          <span class="form-msg" id="reg-msg" role="status" aria-live="polite"></span>
+        </div>
+        ${site.registration_form_endpoint ? '' : `<p class="wide small muted">Apply opens your email app with your application ready to send to ${esc(site.email)}.</p>`}
       </form></div>`);
-    const f = main.querySelector('#reg-form'), msg = main.querySelector('#reg-msg');
+
+    const f = main.querySelector('#reg-form'), msg = main.querySelector('#reg-msg'), btn = main.querySelector('#apply-btn');
+    loadNationalities(f.elements.nationality, main.querySelector('#nat-note'));
+
+    // Photo upload with preview
+    let photo = null;
+    const prev = main.querySelector('#ph-prev'), phInput = main.querySelector('#ph-input'), phNote = main.querySelector('#ph-note');
+    const phNoteText = phNote.textContent;
+    phInput.addEventListener('change', async () => {
+      const file = phInput.files[0];
+      if (!file) return;
+      phNote.className = 'small muted';
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { phNote.textContent = 'Please choose a JPG, PNG or WebP image.'; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
+      if (file.size > 5 * 1024 * 1024) { phNote.textContent = 'That photo is over 5 MB. Please choose a smaller one.'; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
+      try {
+        photo = await squarePhoto(file);
+        prev.innerHTML = `<img src="${URL.createObjectURL(photo)}" alt="">`;
+        prev.classList.add('has');
+        main.querySelector('#ph-btn-text').textContent = 'Change photo';
+        main.querySelector('#ph-remove').hidden = false;
+        phNote.textContent = `${file.name} added (cropped to a square).`;
+      } catch (e) { phNote.textContent = 'That image couldn’t be read. Please try another one.'; phNote.className = 'small form-msg err'; }
+    });
+    main.querySelector('#ph-remove').addEventListener('click', () => {
+      photo = null; phInput.value = ''; prev.innerHTML = icon('user', ''); prev.classList.remove('has');
+      main.querySelector('#ph-btn-text').textContent = 'Upload photo';
+      main.querySelector('#ph-remove').hidden = true; phNote.textContent = phNoteText;
+    });
+
+    // Responsibilities for the chosen role
+    const respBox = main.querySelector('#resp-box'), respList = main.querySelector('#resp-list'), respCount = main.querySelector('#resp-count');
+    const respChecks = () => [...respList.querySelectorAll('input')];
+    function showResp() {
+      const r = roles.find((x) => x.role === f.elements.role.value);
+      respBox.hidden = !r;
+      if (!r) { respList.innerHTML = ''; return update(); }
+      main.querySelector('#resp-role').textContent = r.role;
+      respList.innerHTML = r.responsibilities.map((t, i) => `<li><label class="check"><input type="checkbox" name="resp" value="${i}"> <span>${esc(t)}</span></label></li>`).join('');
+      update();
+    }
+    // Terms: unlock the tick box only after the whole text has been scrolled through
+    const tBox = main.querySelector('#terms-box'), tCheck = f.elements.terms, tHint = main.querySelector('#terms-hint');
+    const unlock = () => {
+      if (!tCheck.disabled) return;
+      if (tBox.scrollTop + tBox.clientHeight >= tBox.scrollHeight - 6) {
+        tCheck.disabled = false; tHint.innerHTML = `${icon('check')} Thanks for reading. You can now tick the box.`; tHint.className = 'small form-msg ok';
+      }
+    };
+    tBox.addEventListener('scroll', unlock, { passive: true });
+    requestAnimationFrame(unlock); // nothing to scroll on very tall screens
+
+    function missing() {
+      const left = [];
+      const rc = respChecks();
+      if (!f.elements.role.value) left.push('choose a role');
+      else if (rc.some((c) => !c.checked)) left.push(`tick all ${rc.length} responsibilities`);
+      if (!tCheck.checked) left.push(tCheck.disabled ? 'read the terms to the end and tick the box' : 'tick the terms box');
+      return left;
+    }
+    function update() {
+      const rc = respChecks(), n = rc.filter((c) => c.checked).length;
+      respCount.textContent = rc.length ? `${n} of ${rc.length} ticked` : '';
+      respCount.className = 'small' + (rc.length && n === rc.length ? ' form-msg ok' : ' muted');
+      const ready = !missing().length;
+      btn.setAttribute('aria-disabled', String(!ready));
+      btn.classList.toggle('btn-locked', !ready);
+      if (ready && msg.classList.contains('err')) { msg.textContent = ''; msg.className = 'form-msg'; }
+    }
+    f.elements.role.addEventListener('change', showResp);
+    f.addEventListener('change', (e) => { if (e.target.name === 'resp' || e.target.name === 'terms') update(); });
+    showResp();
+
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!checkForm(f, ['name', 'email', 'institution', 'about'], msg)) return;
-      if (!f.elements.consent.checked) { msg.textContent = 'Please tick the consent box.'; msg.className = 'form-msg err'; f.elements.consent.focus(); return; }
-      const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Institution', 'institution'], ['Department', 'department'],
-        ['Status', 'status'], ['Join as', 'role'], ['Research area', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['CV', 'cv'], ['About', 'about']];
+      if (!checkForm(f, ['name', 'email', 'nationality', 'institution', 'about'], msg)) return;
+      const left = missing();
+      if (left.length) { msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err'; return; }
       const v = (n) => f.elements[n].value.trim();
+      const role = roles.find((x) => x.role === v('role'));
+      const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Nationality', 'nationality'], ['Institution', 'institution'],
+        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research area', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['CV', 'cv'], ['About', 'about']];
+      const accepted = `Accepted all ${role.responsibilities.length} responsibilities for ${role.role}`;
+      const agreed = `Agreed to the Terms & Conditions (version ${terms.version})`;
+      const photoName = `photo-${slugify(v('name')) || 'applicant'}.jpg`;
       if (site.registration_form_endpoint) {
         msg.textContent = 'Sending…'; msg.className = 'form-msg';
+        const fd = new FormData();
+        fields.forEach(([l, n]) => fd.append(l, v(n)));
+        fd.append('Responsibilities', accepted); fd.append('Terms', agreed);
+        fd.append('_subject', `Application: ${v('role')} — ${v('name')}`);
+        if (photo) fd.append('photo', photo, photoName);
         try {
-          const r = await fetch(site.registration_form_endpoint, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-            body: JSON.stringify(Object.fromEntries(fields.map(([l, n]) => [l, v(n)]).concat([['_subject', `Member registration: ${v('name')}`]]))) });
+          const r = await fetch(site.registration_form_endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
           if (!r.ok) throw new Error(r.status);
-          f.reset(); msg.textContent = 'Thank you. Your registration has been sent; we will reply by email.'; msg.className = 'form-msg ok';
+          f.reset(); main.querySelector('#ph-remove').click(); showResp();
+          msg.textContent = 'Thank you. Your application has been sent; we will reply by email.'; msg.className = 'form-msg ok';
         } catch (err) { msg.innerHTML = `It couldn’t be sent. Please email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.`; msg.className = 'form-msg err'; }
         return;
       }
-      const bodyText = fields.map(([l, n]) => `${l}: ${v(n) || '-'}`).join('\n') + '\n\nConsent: yes';
-      location.href = `mailto:${site.email}?subject=${encodeURIComponent('Member registration: ' + v('name'))}&body=${encodeURIComponent(bodyText)}`;
-      msg.textContent = 'Your email app should open with the registration ready. Press Send there.'; msg.className = 'form-msg ok';
+      // No form service yet: open the email app; an email link can't carry files, so the photo is saved for attaching.
+      if (photo) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(photo); a.download = photoName;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      const bodyText = fields.map(([l, n]) => `${l}: ${v(n) || '-'}`).join('\n') + `\n\n${accepted}.\n${agreed}.` + (photo ? `\n\nPhoto: attached (${photoName}).` : '');
+      setTimeout(() => {
+        location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Application: ${v('role')} — ${v('name')}`)}&body=${encodeURIComponent(bodyText)}`;
+      }, photo ? 600 : 0);
+      msg.textContent = photo
+        ? `Your email app should open with the application ready. Your photo was saved as ${photoName}: attach it to the email, then press Send.`
+        : 'Your email app should open with the application ready. Press Send there.';
+      msg.className = 'form-msg ok';
     });
   }
 

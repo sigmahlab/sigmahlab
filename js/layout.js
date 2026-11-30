@@ -375,12 +375,14 @@
     const contact = [];
     if (site.email) contact.push(`<li>${icon('mail')}<a href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>`);
     if (site.address) contact.push(`<li>${icon('pin')}<span>${esc(site.address)}</span></li>`);
-    if (site.whatsapp) contact.push(`<li>${icon('wa')}<a href="${waLink(site.whatsapp)}" rel="noopener">WhatsApp ${esc(site.whatsapp)}</a></li>`);
-    else if (site.phone) contact.push(`<li>${icon('phone')}<a href="${telLink(site.phone)}">${esc(site.phone)}</a></li>`);
-    const gh = site.socials && site.socials.github;
-    if (gh) contact.push(`<li>${icon('gh')}<a href="${esc(gh)}" rel="noopener">${esc(gh.replace(/^https?:\/\/(www\.)?/, ''))}</a></li>`);
-    const socials = SOCIAL.filter(([k]) => site.socials && site.socials[k]).map(([k, label, ic]) =>
-      `<li><a href="${esc(site.socials[k])}" rel="noopener" target="_blank" title="${esc(site.socials[k].replace(/^https?:\/\/(www\.)?/, ''))}"><span class="s-ico">${icon(ic)}</span><small>${label}</small></a></li>`).join('');
+    if (!site.whatsapp && site.phone) contact.push(`<li>${icon('phone')}<a href="${telLink(site.phone)}">${esc(site.phone)}</a></li>`);
+    // WhatsApp and the social accounts sit behind icon buttons (number / address shown on hover only)
+    const buttons = [];
+    if (site.whatsapp) buttons.push([waLink(site.whatsapp), 'WhatsApp', 'wa', `WhatsApp ${site.whatsapp}`]);
+    SOCIAL.filter(([k]) => site.socials && site.socials[k]).forEach(([k, label, ic]) =>
+      buttons.push([site.socials[k], label, ic, site.socials[k].replace(/^https?:\/\/(www\.)?/, '')]));
+    const socials = buttons.map(([href, label, ic, tip]) =>
+      `<li><a href="${esc(href)}" rel="noopener" target="_blank" title="${esc(tip)}" aria-label="${esc(label)} (opens in a new tab)"><span class="s-ico">${icon(ic)}</span><small>${label}</small></a></li>`).join('');
     const links = MENU.filter(([, , h]) => h !== null).map(([, l, h]) => `<li><a href="${url(h)}">${l}</a></li>`);
     links.splice(1, 0, `<li><a href="${url('about/')}">About</a></li>`);
     return `<footer class="sg-footer"><div class="container">
@@ -389,6 +391,7 @@
         ${site.tagline ? `<p class="tagline">${esc(site.tagline)}</p>` : ''}
       </div>
       ${contact.length ? `<ul class="foot-contact">${contact.join('')}</ul>` : ''}
+      ${socials ? `<ul class="socials foot-socials" aria-label="SIGMAH online">${socials}</ul>` : ''}
       <ul class="foot-links" aria-label="Site links">${links.join('')}
         <li><button type="button" data-info="notice">Notice</button></li>
         <li><button type="button" data-info="blog">Blog</button></li>
@@ -398,7 +401,6 @@
       <hr class="foot-rule">
       <div class="foot-base">
         <span>© ${new Date().getFullYear()} ${esc(site.name || 'SIGMAH Research Lab')}. All rights reserved.</span>
-        ${socials ? `<ul class="socials" aria-label="SIGMAH online">${socials}</ul>` : ''}
       </div>
     </div></footer>`;
   }

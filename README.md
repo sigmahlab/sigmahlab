@@ -55,7 +55,9 @@ Rules: Sunday–Wednesday, 5 h/day, 80 h minimum and 100 h maximum a month. The 
 ## Log in / Log out and member registration
 
 - **Log in** (top right and footer) is one button for members and the research assistant. It becomes **Log out** while signed in. The passcode decides which dashboard opens (`dashboard/`).
-- **Register** (`register/`) is the member registration form. With `registration_form_endpoint` empty in `data/site.json` it opens the applicant's email app with the details filled in; add a Formspree (or similar) URL to receive registrations directly. Registering does not create an account: the lab reviews it and emails the person a member passcode.
+- **Apply to Join** (`register/`, also the **Register** button and every Join Us **Apply** button) is the application form: photo upload (cropped to a square in the browser), nationality list (`data/nationalities.json`, from the open mledoze/countries dataset, ODbL; refresh with `tools/make_nationalities.py`), each role's job responsibilities as tick boxes, and the Terms & Conditions, which must be scrolled to the end before they can be ticked. Apply stays locked until every responsibility and the terms are ticked. Roles, responsibilities and terms are in `data/positions.json`.
+- Photos: an email link can't carry files, so without a form service the photo is saved to the applicant's device for them to attach. A form service that accepts file uploads (set in `registration_form_endpoint`) receives the photo directly.
+- The form With `registration_form_endpoint` empty in `data/site.json` it opens the applicant's email app with the details filled in; add a Formspree (or similar) URL to receive registrations directly. Registering does not create an account: the lab reviews it and emails the person a member passcode.
 - Member passcodes: SHA-256 hashes in `HASH` in `js/layout.js` (`printf %s 'new-code' | sha256sum`). This is client-side only and keeps casual visitors out; it is **not real security**.
 
 ## Restricted admin panel

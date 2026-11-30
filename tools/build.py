@@ -181,8 +181,8 @@ def main():
          desc="Training programmes from SIGMAH Research Lab in machine learning, deep learning and image segmentation.")
     page("contact/", page="contact", title="Contact", banner="Contact",
          desc=f"Contact SIGMAH Research Lab in {SITE.get('address', 'Dhaka')} by email or through the contact form.")
-    page("register/", page="register", nav="join", title="Member Registration", banner="Member Registration", crumbs="Join Us|join/",
-         desc="Register to become a member of SIGMAH Research Lab.")
+    page("register/", page="register", nav="join", title="Apply to Join", banner="Apply to Join", crumbs="Join Us|join/",
+         desc="Apply to become a member of SIGMAH Research Lab: choose a role, read its responsibilities and send your application.")
     dash = (ROOT / "tools" / "templates" / "dashboard.html").read_text(encoding="utf-8")
     page("dashboard/", page="dashboard", nav="none", title="Member Dashboard", noindex=True, content=dash, extra_js="dashboard.js",
          desc="Member and research assistant dashboard for SIGMAH Research Lab.")

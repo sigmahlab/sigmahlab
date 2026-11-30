@@ -10,6 +10,15 @@
       "created": "2026-11-30",
       "salt": "a9c447b513992dde1a79c819d0476e95",
       "hash": "0ef83fd33cc58c08b0117da06368bd52535342e697d56dee4b755a768b0ea460"
+    },
+    {
+      "lab_id": "SGM-2026-002",
+      "person": "lubna-jahan-tasrin-ananna",
+      "role": "member",
+      "active": true,
+      "created": "2026-11-30",
+      "salt": "eb8c12200a0c09f21ae5b2052b2a7c09",
+      "hash": "88d2b8fb9131951b1bd0ff931451d9a5973f5fbbdfca8c27ee09f6f264f55034"
     }
   ]
 }

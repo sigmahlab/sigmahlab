@@ -28,6 +28,13 @@
           </div>
         </div>
 
+        <div class="panel" aria-labelledby="mws-title">
+          <h2 id="mws-title">Member workspaces</h2>
+          <p class="panel-sub">Each member’s private workspace: contact details, projects, proposal, timeline, milestones, achievements, notifications and notices. Only that member and you can open it. To change one, edit its file in <code>~/.config/sigmah-lab/workspaces/</code>, run <code>python3 tools/seal_workspaces.py</code>, then commit and push <code>data/private/</code>.</p>
+          <div class="chips" role="tablist" id="mws-tabs" style="margin-top:16px"></div>
+          <div id="mws-box" class="ws" style="margin-top:20px"></div>
+        </div>
+
         <div class="panel" aria-labelledby="sel-title">
           <h2 id="sel-title">Selection emails</h2>
           <p class="panel-sub">Fill in the applicant’s details and open a ready-made official email in your mail app (send it from sigmahresearchlab@outlook.com). Nothing here is stored or published.</p>

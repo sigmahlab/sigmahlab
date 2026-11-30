@@ -165,6 +165,42 @@
       document.querySelectorAll('[data-me="profile"]').forEach((el) => { el.href = SG.url(`people/${me.person}/`); });
     }
     if (view === 'ra-view') renderRA();
+
+    // ---------- Private workspace (only this member and the admin can decrypt it) ----------
+    const wsBox = me ? document.querySelector(`#${view} [data-ws]`) : null;
+    async function showWorkspace() {
+      const idx = await SG.ws.index();
+      if (!(idx.members || []).includes(me.lab_id)) {
+        wsBox.innerHTML = '<div class="panel"><h2>My workspace</h2><p class="panel-sub">Your private workspace has not been set up yet. The lab admin will add your projects, milestones and notices.</p></div>';
+        return;
+      }
+      let w = null;
+      try { w = await SG.ws.openForMember(me.lab_id); } catch (e) { w = null; }
+      if (!w) {
+        wsBox.innerHTML = `<form class="panel ws-unlock" novalidate>
+          <h2>${SG.icon('lock', 'ico')} Unlock my workspace</h2>
+          <p class="panel-sub">Your workspace is encrypted. Enter your password to open it in this browser session.</p>
+          <div class="row-actions" style="margin-top:14px">
+            <label class="sr-only" for="ws-pw">Password</label>
+            <input id="ws-pw" type="password" autocomplete="current-password" placeholder="Password" style="max-width:320px">
+            <button class="btn btn-primary" type="submit">Unlock</button>
+            <span class="form-msg" id="ws-msg" role="status" aria-live="polite"></span>
+          </div></form>`;
+        const fm = wsBox.querySelector('form'), m = wsBox.querySelector('#ws-msg');
+        fm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const pw = fm.querySelector('#ws-pw').value;
+          if (!pw) { m.textContent = 'Enter your password.'; m.className = 'form-msg err'; return; }
+          m.textContent = 'Unlocking…'; m.className = 'form-msg';
+          try { await SG.ws.unlockForMember(me.lab_id, pw); showWorkspace(); }
+          catch (err) { m.textContent = 'That password didn’t open your workspace.'; m.className = 'form-msg err'; }
+        });
+        return;
+      }
+      const site = await SG.data('site').catch(() => ({}));
+      SG.ws.render(wsBox, w, { who: 'member', labId: me.lab_id, name: me.name, labEmail: site.email, labWhatsapp: site.whatsapp });
+    }
+    if (wsBox) showWorkspace().catch(() => { wsBox.innerHTML = '<div class="panel"><p class="panel-sub">Your workspace couldn’t load. Refresh to try again.</p></div>'; });
     const h = document.querySelector(`#${view} h1`);
     if (h) h.focus({ preventScroll: true });
 })();

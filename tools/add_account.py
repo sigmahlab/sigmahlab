@@ -93,6 +93,7 @@ def main():
             pw = new_password(); x["salt"], x["hash"] = hash_pw(pw); x["active"] = True
             record(x["lab_id"], people.get(x["person"], {}).get("name", x["person"]), x["role"], pw, "RESET")
             print(f"New password for {x['lab_id']} saved to {CRED}")
+            print("Now run: python3 tools/seal_workspaces.py   (so the new password opens their private workspace)")
         else:
             x["active"] = bool(a.enable)
             print(f"{x['lab_id']} {'enabled' if a.enable else 'disabled'}.")
@@ -118,6 +119,7 @@ def main():
     save(d)
     record(lid, p["name"], a.role, pw, "NEW")
     print(f"Created {lid} for {p['name']} ({ROLES[a.role]}). Password saved to {CRED}")
+    print(f"For a private workspace: python3 tools/seal_workspaces.py --init {lid}, edit it, then python3 tools/seal_workspaces.py")
 
 
 if __name__ == "__main__":

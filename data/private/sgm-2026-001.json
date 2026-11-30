@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "lab_id": "SGM-2026-001",
+ "sealed": "2026-11-30",
+ "member": {
+  "salt": "50193d1d6cd8f8020862437752952ab7",
+  "iv": "kzztijMtVFFcTK15",
+  "key": "WY+C5jXsJaV8I5FIGVse+1FKcLF37jgk/MZEZdKUTDV6oYAgGKzSJc6jWyaaUxRU"
+ },
+ "admin": {
+  "iv": "gpPPsV3okdabhZYw",
+  "key": "NsUm0oyKWv+fDDr76J8qaAazJPgHS7kTJPuQz8mkAzB6H1hPj06d9/2oDVzVBPOz"
+ },
+ "iv": "qUbXmPb0p5JTMwr2",
+ "data": "c0Z6Ka5EK5nBdKLVzvKmoSM1iq33OABF/MuPzLZS4zaSB+6xe1S0he5aCiZ7A0aRGNCwocQGI2Zu4UH2Rj+BEthCs1FGF/MuEr3P+rxheHWj8xJo9BA7FW9iAkJSudm1D7uWYAyRvadyGlDcwtxd3MdW9R6XKcsfv8WRxT9xeQgibQpnV4hkRNkChWoLtepP8KgL4FMJhxivaHggqYLxziCd5loC8YZtGSZ9PPEo0edLk/covLLM0j7eSi2s/3wMAOa0mXv1UKfgzwiaqA0cj/gdUYwRzG8985VaoIKpd6bU4y1K+gDSQfHBetMW8fmDix6j7kXNiFcFZkasNKWTZpcBtJ3dAPJ9ItBwXVTqGbDq8cLa0P22uNC+Vc5RIvP3Ow+u08Hayhe7gq3hxMueluzkxL01YcSPhS1eBbKIC+ByjR13+d2SzTk0sm+mGkdv3P5vkS1t0y4fDPIGJN0uKB3r9JMJsOITRSoi"
+}

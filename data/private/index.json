@@ -1,0 +1,9 @@
+{
+ "v": 1,
+ "iterations": 600000,
+ "admin_salt": "8e12c1af61304ca8a7c92817f905ef43",
+ "members": [
+  "SGM-2026-001",
+  "SGM-2026-002"
+ ]
+}

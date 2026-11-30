@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="../styles/site.css">
   <script defer src="../js/layout.js"></script>
   <script defer src="../js/pages.js"></script>
+  <script defer src="../js/workspace.js"></script>
   <script defer src="../js/admin.js"></script>
 </head>
 <body data-page="admin" data-nav="none">
@@ -66,6 +67,13 @@
             <a class="btn btn-quiet" href="../" data-admin-logout><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</a>
             <button class="btn btn-secondary" type="button" data-admin-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Log out</button>
           </div>
+        </div>
+
+        <div class="panel" aria-labelledby="mws-title">
+          <h2 id="mws-title">Member workspaces</h2>
+          <p class="panel-sub">Each member’s private workspace: contact details, projects, proposal, timeline, milestones, achievements, notifications and notices. Only that member and you can open it. To change one, edit its file in <code>~/.config/sigmah-lab/workspaces/</code>, run <code>python3 tools/seal_workspaces.py</code>, then commit and push <code>data/private/</code>.</p>
+          <div class="chips" role="tablist" id="mws-tabs" style="margin-top:16px"></div>
+          <div id="mws-box" class="ws" style="margin-top:20px"></div>
         </div>
 
         <div class="panel" aria-labelledby="sel-title">

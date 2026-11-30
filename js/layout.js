@@ -297,6 +297,9 @@
     $('login-dialog').showModal(); loginForm.elements.labid.focus();
   }
   const FAILS = 'sigmah.login.fail';
+  const loadWorkspaceJs = () => (window.SG && SG.ws ? Promise.resolve() : new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = url('js/workspace.js'); s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  }));
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const idEl = loginForm.elements.labid, pwEl = loginForm.elements.password, btn = loginForm.querySelector('button[type="submit"]');
@@ -330,6 +333,8 @@
       return bad('That Lab ID or password isn’t right. Try again.');
     }
     store.del(FAILS);
+    // Open the member's private workspace key for this browser session (if they have a workspace)
+    try { await loadWorkspaceJs(); await SG.ws.unlockForMember(acct.lab_id, pwEl.value); } catch (err) { /* dashboard will ask again */ }
     const person = people.find((p) => p.id === acct.person) || {};
     store.set(SESSION, JSON.stringify({ lab_id: acct.lab_id, role: acct.role, person: acct.person, name: person.name || acct.lab_id,
       title: person.title || '', exp: Date.now() + SESSION_DAYS * 864e5 }));
@@ -360,6 +365,7 @@
     if (inf) { e.preventDefault(); openInfo(inf.dataset.info); return; }
     if (t.closest('[data-logout]')) {
       store.del(SESSION);
+      try { sessionStorage.removeItem('sigmah.ws'); } catch (err) { /* blocked */ } // lock the private workspace again
       if (PAGE === 'dashboard') location.href = url(''); else renderUtil();
       return;
     }

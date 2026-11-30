@@ -64,6 +64,27 @@ Rules: Sunday–Wednesday, 5 h/day, 80 h minimum and 100 h maximum a month. The 
 - The form With `registration_form_endpoint` empty in `data/site.json` it opens the applicant's email app with the details filled in; add a Formspree (or similar) URL to receive registrations directly. Registering does not create an account: the lab reviews it and emails the person a member passcode.
 - Limits: logins are checked in the visitor's browser (a static site has no server). With long random passwords the public hashes are impractical to crack, but the member dashboard holds no shared secrets; treat it as a convenience, not a vault.
 
+## Private member workspaces
+
+Each member with a Lab ID can have a private workspace on their dashboard:
+- a notifications bar
+- their own contact details (email, phone, WhatsApp, Facebook)
+- shortcuts: email/WhatsApp the lab, start a Google Meet, schedule a meeting
+- a progress overview and achievement progress
+- assigned projects with a progress bar, completed / current / next stage, timeline, proposal details, Overleaf and meeting links
+- milestones and notices
+
+**Only that member and the admin can see it.** Anita cannot open Lubna's and Lubna cannot open Anita's.
+
+- Workspaces are edited as plain JSON **outside the repo**, in `~/.config/sigmah-lab/workspaces/<LAB-ID>.json`. Each file has a `_help` section and an `_example_project` showing every field.
+- `python3 tools/seal_workspaces.py` encrypts them into `data/private/`; then commit and push.
+  - Each workspace is encrypted with AES-256-GCM. Its key is locked twice: with the member's password and with the admin passcode (PBKDF2, 600,000 rounds).
+  - The files are public but unreadable without one of those two secrets.
+- `python3 tools/seal_workspaces.py --init SGM-2026-003` creates a blank workspace for a new member.
+- Re-run the seal after `tools/add_account.py --reset` or `tools/set_admin_passcode.py`, so the new secret opens the workspace.
+- After login, the member's workspace key is kept only for that browser session; logging out locks it again. On a new browser session the dashboard asks for the password to unlock it.
+- The admin panel's **Member workspaces** section shows every member's workspace on separate tabs, with Email / Call / WhatsApp / Facebook / Google Meet shortcuts for each.
+
 ## Restricted admin panel
 
 The RA work tracker lives on a separate admin page that is not linked anywhere, not in the sitemap and marked `noindex`. Its address and passcode are kept in `~/.config/sigmah-lab/admin-access.txt` on the admin's computer, not in this repo.

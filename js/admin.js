@@ -206,13 +206,39 @@
       selMsg.className = 'form-msg ok';
     });
 
+    // ---------- Member workspaces (decrypted with a key derived from the admin passcode at login) ----------
+    const WSKEY = 'sigmah.admin.wskey'; // sessionStorage, cleared on logout / idle / browser close
+    let wsActive = null;
+    async function renderWorkspaces() {
+      const tabs = $('mws-tabs'), box = $('mws-box');
+      const [idx, accD, pd] = await Promise.all([SG.ws.index(), SG.data('accounts'), SG.data('people')]);
+      const members = idx.members || [];
+      if (!members.length) { tabs.innerHTML = ''; box.innerHTML = '<p class="ws-empty">No member workspaces yet. Create one with <code>python3 tools/seal_workspaces.py --init SGM-…</code>.</p>'; return; }
+      const nameOf = (lab) => { const a = (accD.accounts || []).find((x) => x.lab_id === lab); const p = a && pd.people.find((x) => x.id === a.person); return p ? p.name : lab; };
+      if (!wsActive || !members.includes(wsActive)) wsActive = members[0];
+      tabs.innerHTML = members.map((lab) => `<button type="button" class="chip" role="tab" data-ws-tab="${lab}" aria-selected="${lab === wsActive}" aria-pressed="${lab === wsActive}">${SG.esc(nameOf(lab))} <span>${lab}</span></button>`).join('');
+      const key = ss.get(WSKEY);
+      if (!key) { box.innerHTML = '<p class="ws-empty">Log out and log in again to open the member workspaces.</p>'; return; }
+      box.innerHTML = '<p class="ws-empty">Opening…</p>';
+      try {
+        const w = await SG.ws.openForAdmin(key, wsActive);
+        SG.ws.render(box, w, { who: 'admin', labId: wsActive, name: nameOf(wsActive) });
+      } catch (err) {
+        box.innerHTML = '<p class="ws-empty">This workspace couldn’t be opened. If the admin passcode changed, run tools/seal_workspaces.py again and push.</p>';
+      }
+    }
+    $('mws-tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ws-tab]');
+      if (b) { wsActive = b.dataset.wsTab; renderWorkspaces(); }
+    });
+
     // ---------- Show the gate or the tracker ----------
     function show(note) {
       const ok = signedIn();
       $('admin-gate').hidden = ok;
       $('admin-view').hidden = !ok;
-      if (ok) { touch(); renderTracker(); $('admin-title').focus({ preventScroll: true }); }
-      else { gateForm.reset(); gateMsg.textContent = note || ''; gateMsg.className = 'form-msg'; gateForm.elements.passcode.focus(); }
+      if (ok) { touch(); renderTracker(); renderWorkspaces().catch(() => {}); $('admin-title').focus({ preventScroll: true }); }
+      else { ss.del(WSKEY); $('mws-box').innerHTML = ''; gateForm.reset(); gateMsg.textContent = note || ''; gateMsg.className = 'form-msg'; gateForm.elements.passcode.focus(); }
     }
     gateForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -233,13 +259,16 @@
       }
       store.del(FAIL);
       f.removeAttribute('aria-invalid');
+      try { btn.disabled = true; btn.textContent = 'Opening…'; const k = await SG.ws.adminKey(f.value); if (k) ss.set(WSKEY, k); }
+      catch (err) { /* workspaces stay locked; the tracker still opens */ }
+      finally { btn.disabled = false; btn.textContent = 'Log in'; }
       touch();
       show();
     });
     document.addEventListener('click', (e) => {
       const out = e.target.closest('[data-admin-logout]');
       if (!out) return;
-      ss.del(KEY);
+      ss.del(KEY); ss.del(WSKEY);
       if (out.tagName !== 'A') { e.preventDefault(); show('You are logged out.'); }
     });
     ['click', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, () => { if (!$('admin-view').hidden && signedIn()) touch(); }, { passive: true }));

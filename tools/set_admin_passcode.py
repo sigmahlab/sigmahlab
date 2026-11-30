@@ -55,6 +55,7 @@ def main():
                 "To change the passcode: python3 tools/set_admin_passcode.py, then commit and push js/admin.js.\n")
     os.chmod(out, 0o600)
     print(f"Updated js/admin.js. The passcode and panel address are in {out}")
+    print("Now run: python3 tools/seal_workspaces.py   (so the new passcode opens the member workspaces)")
 
 
 if __name__ == "__main__":

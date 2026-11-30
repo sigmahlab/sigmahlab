@@ -118,7 +118,7 @@ def write_page(path, *, page, title, desc, nav=None, sub=None, banner=None, crum
         robots='<meta name="robots" content="noindex">\n  ' if noindex else "",
         canonical=BASE + ("404.html" if is_404 else path), og_type=og_type, site=esc(NAME),
         tagline=esc(SITE.get("tagline", "")), base_url=BASE, rel=rel, fonts=FONTS,
-        extra_js="".join(f'\n  <script defer src="{rel}js/{s}"></script>' for s in ([extra_js] if extra_js else [])),
+        extra_js="".join(f'\n  <script defer src="{rel}js/{s}"></script>' for s in ((extra_js if isinstance(extra_js, list) else [extra_js]) if extra_js else [])),
         attrs=attr_html,
         content=content or NOSCRIPT.format(site=esc(NAME), email=esc(SITE["email"])),
     )
@@ -184,10 +184,10 @@ def main():
     page("register/", page="register", nav="join", title="Apply to Join", banner="Apply to Join", crumbs="Join Us|join/",
          desc="Apply to become a member of SIGMAH Research Lab: choose a role, read its responsibilities and send your application.")
     dash = (ROOT / "tools" / "templates" / "dashboard.html").read_text(encoding="utf-8")
-    page("dashboard/", page="dashboard", nav="none", title="Member Dashboard", noindex=True, content=dash, extra_js="dashboard.js",
+    page("dashboard/", page="dashboard", nav="none", title="Member Dashboard", noindex=True, content=dash, extra_js=["workspace.js", "dashboard.js"],
          desc="Member and research assistant dashboard for SIGMAH Research Lab.")
     admin = (ROOT / "tools" / "templates" / "admin.html").read_text(encoding="utf-8")
-    page(ADMIN_PATH, page="admin", nav="none", title="Restricted", noindex=True, content=admin, extra_js="admin.js",
+    page(ADMIN_PATH, page="admin", nav="none", title="Restricted", noindex=True, content=admin, extra_js=["workspace.js", "admin.js"],
          desc="Restricted area.")
     page("", page="404", nav="none", title="Page not found", banner="Page not found", noindex=True, is_404=True,
          desc="This page doesn’t exist on the SIGMAH Research Lab website.")

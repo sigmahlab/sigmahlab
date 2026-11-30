@@ -1,0 +1,98 @@
+/* SIGMAH Research Lab: design tokens (spec section 2).
+   Brand: dark teal bars, navy logo tile, serif display title, orange → teal accent.
+   Every colour, font and size used by the site comes from here. */
+
+:root,
+:root[data-theme="light"] {
+  /* Brand */
+  --sg-navy:        #0F1E2E;  /* logo tile, dark text */
+  --sg-teal-900:    #0E3F4B;  /* darkest teal */
+  --sg-teal-700:    #134E5E;  /* header / footer base */
+  --sg-teal-500:    #1F6F7A;  /* heading accent, links */
+  --sg-teal-300:    #4FA3A5;  /* hover, borders, initials avatar */
+  --sg-orange:      #E08A3C;  /* accent: active menu, CTA, underline start */
+  --sg-orange-700:  #B86A26;  /* CTA hover */
+  --sg-orange-ink:  #A55A17;  /* orange text on light backgrounds (4.5:1) */
+  --sg-orange-lite: #F5AC66;  /* orange text on the teal bars (4.5:1) */
+
+  /* Neutrals */
+  --sg-ink:         #1C2430;  /* body text */
+  --sg-muted:       #5B6675;  /* secondary text */
+  --sg-line:        #E3E8EC;  /* rules, card borders */
+  --sg-bg:          #FFFFFF;
+  --sg-bg-soft:     #F1F4F5;  /* listing pages (people, committee) */
+  --sg-surface:     #FFFFFF;  /* cards */
+  --sg-heading:     var(--sg-navy);
+  --sg-link:        var(--sg-teal-500);
+  --sg-link-hover:  var(--sg-teal-700);
+
+  /* Gradients */
+  --sg-grad-bar:    linear-gradient(110deg, #0E3F4B 0%, #134E5E 55%, #1F6F7A 100%);
+  --sg-grad-accent: linear-gradient(90deg, #E08A3C 0%, #4FA3A5 100%);
+
+  /* Status (publication badges, dashboard) */
+  --sg-green:       #1E7B4A;  --sg-green-wash:  #E3F3EA;
+  --sg-yellow:      #8A6200;  --sg-yellow-wash: #FFF4CF;
+  --sg-red:         #B23A2F;  --sg-red-wash:    #FBE6E3;
+  --sg-blue:        #1D5FA8;  --sg-blue-wash:   #E3EEFB;
+  --sg-grey:        #5B6675;  --sg-grey-wash:   #ECEFF2;
+
+  /* Type: two families only */
+  --sg-font-display: "Playfair Display", Georgia, serif;   /* page titles, lab name */
+  --sg-font-body:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type scale (size / line-height) */
+  --sg-fs-title: 40px;   --sg-lh-title: 48px;
+  --sg-fs-h2:    30px;   --sg-lh-h2:    38px;
+  --sg-fs-card:  19px;   --sg-lh-card:  26px;
+  --sg-fs-body:  16px;   --sg-lh-body:  28px;
+  --sg-fs-small: 14px;   --sg-lh-small: 22px;
+  --sg-fs-micro: 12px;   --sg-lh-micro: 18px;
+
+  /* Shape and layout */
+  --sg-radius: 10px;
+  --sg-shadow: 0 4px 18px rgba(15, 30, 46, .08);
+  --sg-shadow-hover: 0 10px 28px rgba(15, 30, 46, .14);
+  --sg-container: 1140px;
+  --sg-gap: 30px;
+  --sg-header-h: 84px;
+  --sg-section: 80px;      /* section spacing, desktop */
+  --sg-focus: 0 0 0 3px rgba(224, 138, 60, .55);
+
+  color-scheme: light;
+}
+
+/* Dark theme: header, footer and banner keep the brand teal; surfaces and text invert. */
+:root[data-theme="dark"] {
+  --sg-ink:         #E2EAEE;
+  --sg-muted:       #A3B3BD;
+  --sg-line:        #26404A;
+  --sg-bg:          #0B161D;
+  --sg-bg-soft:     #0F1F27;
+  --sg-surface:     #132730;
+  --sg-heading:     #F1F6F8;
+  --sg-teal-500:    #6CC3C4;
+  --sg-link:        #7ED0D0;
+  --sg-link-hover:  #A9E3E3;
+  --sg-orange-ink:  #F0A866;
+
+  --sg-green: #7FD6A4;  --sg-green-wash:  #12382A;
+  --sg-yellow:#F2CB62;  --sg-yellow-wash: #3A2F0E;
+  --sg-red:   #F59C91;  --sg-red-wash:    #41201C;
+  --sg-blue:  #8DBDF5;  --sg-blue-wash:   #15304F;
+  --sg-grey:  #B8C4CC;  --sg-grey-wash:   #22343D;
+
+  --sg-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+  --sg-shadow-hover: 0 10px 28px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --sg-fs-title: 32px;  --sg-lh-title: 40px;
+    --sg-fs-h2:    24px;  --sg-lh-h2:    32px;
+    --sg-section:  56px;  /* section spacing, phone */
+    --sg-gap:      20px;
+    --sg-header-h: 68px;
+  }
+}

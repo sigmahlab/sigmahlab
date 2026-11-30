@@ -603,6 +603,61 @@
     } finally { URL.revokeObjectURL(src); }
   }
   const PHOTO_MB = 2, CV_MB = 5; // upload size limits
+  const MIN_TOPICS = 3;
+  const REQ = '<span class="star" aria-hidden="true">★</span><span class="sr-only"> (required)</span>'; // red required mark
+  /* Email: strict format, common-typo hints, then a DNS lookup (Cloudflare DNS-over-HTTPS, domain only)
+     to confirm the domain exists and can receive mail. If the lookup itself fails, the format check alone decides. */
+  const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
+  const TYPOS = { 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gnail.com': 'gmail.com',
+    'yahoo.con': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com',
+    'outlok.com': 'outlook.com', 'outloo.com': 'outlook.com', 'outlook.con': 'outlook.com' };
+  const dnsCache = {};
+  async function domainAcceptsMail(domain) {
+    if (domain in dnsCache) return dnsCache[domain];
+    const q = async (type) => {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`, { headers: { accept: 'application/dns-json' }, signal: ctrl.signal });
+        if (!r.ok) throw new Error(r.status);
+        return await r.json();
+      } finally { clearTimeout(t); }
+    };
+    try {
+      const mx = await q('MX');
+      if (mx.Status === 3) return (dnsCache[domain] = false); // the domain does not exist
+      const recs = (mx.Answer || []).filter((a) => a.type === 15);
+      if (recs.length) return (dnsCache[domain] = !recs.every((a) => /^0\s+\.?$/.test(String(a.data).trim()))); // "0 ." = accepts no mail
+      const a = await q('A');
+      return (dnsCache[domain] = (a.Answer || []).some((x) => x.type === 1));
+    } catch (e) { return null; } // couldn't check (offline, blocked): don't block the applicant
+  }
+  async function checkEmail(value) {
+    const v = String(value || '').trim();
+    if (!v) return { ok: false, msg: 'Enter your email address.' };
+    if (!EMAIL_RE.test(v)) return { ok: false, msg: 'Enter a valid email address, like name@university.edu.' };
+    const domain = v.split('@')[1].toLowerCase();
+    if (TYPOS[domain]) return { ok: false, msg: `Check the spelling: did you mean ${v.split('@')[0]}@${TYPOS[domain]}?` };
+    const live = await domainAcceptsMail(domain);
+    if (live === false) return { ok: false, msg: `The domain “${domain}” doesn’t exist or can’t receive email. Please check it.` };
+    return { ok: true, msg: live ? `${domain} can receive email.` : '' };
+  }
+  /* GitHub: username rules, then the public GitHub API confirms the account exists (if GitHub can be reached). */
+  const ghName = (v) => String(v || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+  const ghCache = {};
+  async function checkGithub(value) {
+    const u = ghName(value);
+    if (!u) return { ok: false, msg: 'Enter your GitHub username or profile link.' };
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/.test(u)) return { ok: false, msg: 'That isn’t a valid GitHub username (letters, numbers and single hyphens, up to 39 characters).' };
+    if (!(u in ghCache)) {
+      try {
+        const r = await fetch(`https://api.github.com/users/${encodeURIComponent(u)}`, { headers: { Accept: 'application/vnd.github+json' } });
+        ghCache[u] = r.status === 200 ? true : r.status === 404 ? false : null;
+      } catch (e) { ghCache[u] = null; }
+    }
+    if (ghCache[u] === false) return { ok: false, msg: `No GitHub account called “${u}” was found.`, user: u };
+    return { ok: true, msg: ghCache[u] ? `github.com/${u} found.` : '', user: u };
+  }
+  const liId = (v) => String(v || '').trim().replace(/^https?:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\/in\//i, '').replace(/[/?#].*$/, '');
   const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
   async function register() {
     const [site, pos, areaD] = await Promise.all([data('site'), data('positions'), data('areas')]);
@@ -621,10 +676,11 @@
         <p class="small muted" style="margin-top:20px">Applying does not create an account straight away.${pos.items.some((r) => r.open) ? ` See the <a href="${url('join/')}">open roles</a>.` : ''}</p>
       </div>
       <form class="card form-grid" id="reg-form" novalidate>
+        <p class="wide small req-note"><span class="star" aria-hidden="true">★</span> Required information</p>
         <div class="wide photo-up">
           <div class="ph-preview" id="ph-prev" aria-hidden="true">${icon('user', '')}</div>
           <div>
-            <b class="ph-title">Photo <small>(optional)</small></b>
+            <b class="ph-title">Photo${REQ}</b>
             <div class="btn-row" style="gap:8px;margin-top:8px">
               <label class="btn btn-secondary btn-sm" for="ph-input">${icon('file')}<span id="ph-btn-text">Upload photo</span></label>
               <input class="sr-only" id="ph-input" type="file" accept=".jpg,.jpeg,.png,.svg,image/jpeg,image/png,image/svg+xml">
@@ -633,30 +689,36 @@
             <p class="small muted" id="ph-note" style="margin-top:6px">JPG, JPEG, PNG or SVG, up to ${PHOTO_MB} MB. A clear, front-facing photo with a plain background. It is used on your profile if you join.</p>
           </div>
         </div>
-        <label>Full name<input name="name" autocomplete="name" required></label>
-        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Full name${REQ}<input name="name" autocomplete="name" required aria-required="true"></label>
+        <label>Email${REQ}<input name="email" type="email" autocomplete="email" required aria-required="true" aria-describedby="email-note"><small class="field-note" id="email-note"></small></label>
         <div class="phone-field" role="group" aria-labelledby="phone-lbl">
-          <span class="lbl" id="phone-lbl">Phone / WhatsApp <small>(optional)</small></span>
+          <span class="lbl" id="phone-lbl">Phone / WhatsApp${REQ}</span>
           <div class="phone-row">
             <select name="phone_code" aria-label="Country code" disabled><option>Loading…</option></select>
-            <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="1XXXXXXXXX" aria-label="Phone number">
+            <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="1XXXXXXXXX" aria-label="Phone number" required aria-required="true">
           </div>
         </div>
-        <label>Nationality<select name="nationality" required disabled><option value="">Loading nationalities…</option></select><small class="muted" id="nat-note"></small></label>
-        <label>University / Institution<input name="institution" autocomplete="organization" required></label>
-        <label>Department <small>(optional)</small><input name="department"></label>
-        <label>Current status<select name="status">${opt(['Undergraduate student', 'Master’s student', 'PhD student', 'Graduate', 'Researcher / Faculty', 'Industry', 'Other'])}</select></label>
-        <label>Apply for<select name="role" required><option value="">Choose a role</option>${opt(roles.map((r) => r.role), wanted)}</select></label>
-        <label class="wide">Research topic<select name="area"><option value="">Choose the topic you want to work on</option>${areas.map((a) =>
-          `<optgroup label="${esc(a.group_label || a.name)}">${(a.topics || []).map((t) => `<option value="${esc(`${a.group_label || a.name}: ${t}`)}">${esc(t)}</option>`).join('')}</optgroup>`).join('')}
-          <optgroup label="Other"><option>Not sure yet</option><option>Another topic (I describe it below)</option></optgroup></select></label>
-        <label>GitHub <small>(optional)</small><input name="github" placeholder="username or link"></label>
-        <label>LinkedIn ID <small>(optional)</small><input name="linkedin" placeholder="linkedin.com/in/your-id or your-id" autocomplete="off"></label>
+        <label>Nationality${REQ}<select name="nationality" required aria-required="true" disabled><option value="">Loading nationalities…</option></select><small class="muted" id="nat-note"></small></label>
+        <label>University / Institution${REQ}<input name="institution" autocomplete="organization" required aria-required="true"></label>
+        <label>Department${REQ}<input name="department" required aria-required="true"></label>
+        <label>Current status${REQ}<select name="status" required aria-required="true"><option value="">Select your status</option>${opt(['Undergraduate student', 'Master’s student', 'PhD student', 'Graduate', 'Researcher / Faculty', 'Industry', 'Other'])}</select></label>
+        <label>Applying position${REQ}<select name="role" required aria-required="true"><option value="">Choose a position</option>${opt(roles.map((r) => r.role), wanted)}</select></label>
+        <fieldset class="wide tick-box topics-box" id="topics-box" aria-describedby="topic-count">
+          <legend>Research Topics${REQ} <span class="small muted">(choose at least ${MIN_TOPICS})</span></legend>
+          <p class="small muted" id="topic-count">0 selected · choose at least ${MIN_TOPICS}</p>
+          ${areas.map((a, i) => `<details class="topic-group"${i === 0 ? ' open' : ''}>
+            <summary><span>${esc(a.group_label || a.name)}</span><b class="tg-count" hidden></b>${icon('chev', 'ico chev')}</summary>
+            <ul class="topic-list">${(a.topics || []).map((t) => `<li><label class="check"><input type="checkbox" name="topic" value="${esc(`${a.group_label || a.name}: ${t}`)}"> <span>${esc(t)}</span></label></li>`).join('')}</ul>
+          </details>`).join('')}
+          <label>Another topic <small>(optional)</small><input name="topic_other" placeholder="A topic that is not in the list"></label>
+        </fieldset>
+        <label>GitHub account${REQ}<input name="github" placeholder="username or github.com/username" autocomplete="off" required aria-required="true" aria-describedby="gh-note"><small class="field-note" id="gh-note"></small></label>
+        <label>LinkedIn ID${REQ}<input name="linkedin" placeholder="linkedin.com/in/your-id or your-id" autocomplete="off" required aria-required="true"></label>
         <label>Google Scholar ID <small>(optional)</small><input name="scholar" placeholder="user=… value or profile link" autocomplete="off"></label>
         <label>ResearchGate ID <small>(optional)</small><input name="researchgate" placeholder="researchgate.net/profile/Your-Name" autocomplete="off"></label>
         <label>ORCID iD <small>(optional)</small><input name="orcid" placeholder="0000-0000-0000-0000" inputmode="numeric" autocomplete="off"></label>
         <div class="wide cv-up" role="group" aria-labelledby="cv-lbl">
-          <span class="lbl" id="cv-lbl">Academic CV or Resume</span>
+          <span class="lbl" id="cv-lbl">Academic CV or Resume${REQ}</span>
           <div class="cv-drop" id="cv-drop">
             <span class="cv-ico" aria-hidden="true">${icon('file', '')}</span>
             <div class="cv-info">
@@ -668,7 +730,7 @@
             <button type="button" class="btn btn-quiet btn-sm" id="cv-remove" hidden>Remove</button>
           </div>
         </div>
-        <label class="wide">About you and what you want to work on<textarea name="about" rows="5" required></textarea></label>
+        <label class="wide">About you and what you want to work on${REQ}<textarea name="about" rows="5" required aria-required="true"></textarea></label>
 
         <fieldset class="wide tick-box" id="resp-box" hidden>
           <legend>Job responsibilities: <span id="resp-role"></span></legend>
@@ -718,8 +780,35 @@
     };
     const phoneOk = () => {
       const digits = f.elements.phone.value.replace(/[^\d]/g, '');
-      return !f.elements.phone.value.trim() || (digits.length >= 6 && digits.length <= 15);
+      return digits.length >= 6 && digits.length <= 15;
     };
+    // Live checks as the applicant leaves the email and GitHub fields
+    const note = (id, res) => { const n = main.querySelector(id); n.textContent = res.msg; n.className = 'field-note ' + (res.ok ? 'ok' : 'err'); };
+    f.elements.email.addEventListener('change', async () => {
+      if (!f.elements.email.value.trim()) return;
+      main.querySelector('#email-note').textContent = 'Checking the email domain…'; main.querySelector('#email-note').className = 'field-note';
+      const res = await checkEmail(f.elements.email.value); note('#email-note', res);
+      f.elements.email.toggleAttribute('aria-invalid', !res.ok);
+    });
+    f.elements.github.addEventListener('change', async () => {
+      if (!f.elements.github.value.trim()) return;
+      main.querySelector('#gh-note').textContent = 'Checking GitHub…'; main.querySelector('#gh-note').className = 'field-note';
+      const res = await checkGithub(f.elements.github.value); note('#gh-note', res);
+      f.elements.github.toggleAttribute('aria-invalid', !res.ok);
+    });
+    // Research topics: count per group and overall (at least MIN_TOPICS)
+    const topicBoxes = () => [...f.querySelectorAll('input[name="topic"]')];
+    const topicCount = main.querySelector('#topic-count');
+    function updateTopics() {
+      const n = topicBoxes().filter((c) => c.checked).length;
+      topicCount.textContent = `${n} selected · ${n >= MIN_TOPICS ? 'thank you' : `choose at least ${MIN_TOPICS}`}`;
+      topicCount.className = 'small ' + (n >= MIN_TOPICS ? 'form-msg ok' : 'muted');
+      main.querySelectorAll('.topic-group').forEach((g) => {
+        const k = g.querySelectorAll('input:checked').length, b = g.querySelector('.tg-count');
+        b.hidden = !k; b.textContent = k;
+      });
+    }
+    f.addEventListener('change', (e) => { if (e.target.name === 'topic') updateTopics(); });
 
     // Photo upload with preview
     let photo = null;
@@ -821,12 +910,40 @@
 
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!checkForm(f, ['name', 'email', 'nationality', 'institution', 'about'], msg)) return;
-      if (!phoneOk()) {
-        f.elements.phone.setAttribute('aria-invalid', 'true'); f.elements.phone.focus();
-        msg.textContent = 'Enter a phone number of 6 to 15 digits, or leave it empty.'; msg.className = 'form-msg err'; return;
+      const stop = (el, text) => {
+        msg.textContent = text; msg.className = 'form-msg err';
+        if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); el.scrollIntoView({ block: 'center' }); }
+        return false;
+      };
+      f.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      // Checked in the order the fields appear on the form
+      if (!photo) { phNote.textContent = `Please upload your photo (JPG, JPEG, PNG or SVG, up to ${PHOTO_MB} MB).`; phNote.className = 'small form-msg err'; return stop(main.querySelector('label[for="ph-input"]'), 'Please upload your photo.'); }
+      if (!f.elements.name.value.trim()) return stop(f.elements.name, 'Enter your full name.');
+      msg.textContent = 'Checking your email…'; msg.className = 'form-msg';
+      const em = await checkEmail(f.elements.email.value);
+      note('#email-note', em);
+      if (!em.ok) return stop(f.elements.email, em.msg);
+      if (!phoneOk()) return stop(f.elements.phone, 'Enter your phone / WhatsApp number (6 to 15 digits).');
+      if (!f.elements.nationality.value) return stop(f.elements.nationality, 'Choose your nationality.');
+      if (!f.elements.institution.value.trim()) return stop(f.elements.institution, 'Enter your university or institution.');
+      if (!f.elements.department.value.trim()) return stop(f.elements.department, 'Enter your department.');
+      if (!f.elements.status.value) return stop(f.elements.status, 'Choose your current status.');
+      if (!f.elements.role.value) return stop(f.elements.role, 'Choose the position you are applying for.');
+      const picked = topicBoxes().filter((c) => c.checked);
+      if (picked.length < MIN_TOPICS) {
+        const firstGroup = main.querySelector('.topic-group'); firstGroup.open = true;
+        return stop(firstGroup.querySelector('input'), `Choose at least ${MIN_TOPICS} research topics (${picked.length} selected so far).`);
       }
-      f.elements.phone.removeAttribute('aria-invalid');
+      msg.textContent = 'Checking your GitHub account…'; msg.className = 'form-msg';
+      const gh = await checkGithub(f.elements.github.value);
+      note('#gh-note', gh);
+      if (!gh.ok) return stop(f.elements.github, gh.msg);
+      f.elements.github.value = gh.user;
+      const li = liId(f.elements.linkedin.value);
+      if (!li) return stop(f.elements.linkedin, 'Enter your LinkedIn ID or profile link.');
+      if (!/^[A-Za-z0-9][A-Za-z0-9_%-]{2,99}$/.test(li)) return stop(f.elements.linkedin, 'That doesn’t look like a LinkedIn ID. Use the part after linkedin.com/in/, for example jane-doe-12345.');
+      f.elements.linkedin.value = li;
+      msg.textContent = ''; msg.className = 'form-msg';
       const orcid = f.elements.orcid, oid = orcid.value.trim().replace(/^https?:\/\/(www\.)?orcid\.org\//i, '');
       orcid.removeAttribute('aria-invalid');
       if (oid && !/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(oid)) {
@@ -835,12 +952,19 @@
       }
       if (oid) orcid.value = oid.toUpperCase();
       if (!cv) { cvErr(`Please upload your Academic CV or Resume (PDF, DOC or DOCX, up to ${CV_MB} MB).`); msg.textContent = 'Please upload your Academic CV or Resume.'; msg.className = 'form-msg err'; main.querySelector('#cv-drop label').focus(); cvDrop.scrollIntoView({ block: 'center' }); return; }
+      if (!f.elements.about.value.trim()) return stop(f.elements.about, 'Tell us a little about yourself and what you want to work on.');
       const left = missing();
       if (left.length) { msg.textContent = 'Before you apply: ' + left.join(', ') + '.'; msg.className = 'form-msg err'; return; }
-      const v = (n) => (n === 'phone' ? phoneValue() : f.elements[n].value.trim());
+      const v = (n) => {
+        if (n === 'phone') return phoneValue();
+        if (n === 'topics') return picked.map((c) => c.value).concat(f.elements.topic_other.value.trim() ? [`Other: ${f.elements.topic_other.value.trim()}`] : []).join('; ');
+        if (n === 'github') return `https://github.com/${f.elements.github.value.trim()}`;
+        if (n === 'linkedin') return `https://www.linkedin.com/in/${f.elements.linkedin.value.trim()}`;
+        return f.elements[n].value.trim();
+      };
       const role = roles.find((x) => x.role === v('role'));
       const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Nationality', 'nationality'], ['Institution', 'institution'],
-        ['Department', 'department'], ['Status', 'status'], ['Apply for', 'role'], ['Research topic', 'area'], ['GitHub', 'github'], ['LinkedIn', 'linkedin'], ['Google Scholar', 'scholar'],
+        ['Department', 'department'], ['Status', 'status'], ['Applying position', 'role'], ['Research topics', 'topics'], ['GitHub', 'github'], ['LinkedIn', 'linkedin'], ['Google Scholar', 'scholar'],
         ['ResearchGate', 'researchgate'], ['ORCID', 'orcid'], ['About', 'about']];
       const accepted = `Accepted all ${role.responsibilities.length} responsibilities for ${role.role}`;
       const agreed = `Agreed to the Terms & Conditions${terms.nda ? ' and the Non-Disclosure Agreement (NDA)' : ''} (version ${terms.version})`;
@@ -856,7 +980,7 @@
         try {
           const r = await fetch(site.registration_form_endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
           if (!r.ok) throw new Error(r.status);
-          f.reset(); main.querySelector('#ph-remove').click(); main.querySelector('#cv-remove').click(); showResp();
+          f.reset(); main.querySelector('#ph-remove').click(); main.querySelector('#cv-remove').click(); showResp(); updateTopics();
           msg.textContent = 'Thank you. Your application has been sent; we will reply by email.'; msg.className = 'form-msg ok';
         } catch (err) { msg.innerHTML = `It couldn’t be sent. Please email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.`; msg.className = 'form-msg err'; }
         return;

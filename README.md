@@ -105,7 +105,7 @@ The admin panel's **Temporary access** section creates a strong temporary passwo
 - **Publishing:** entries are stored in `data/temp-access.json`, holding only hashes and wrapped keys, never passwords.
   - Connect GitHub once in the panel (a fine-grained token for this repo with **Contents: Read and write**, kept only in that browser). New temporary passwords and revocations are then published automatically and work 1–2 minutes later.
   - Without a token, the panel shows the entry to add by hand.
-- **Clean-up:** `tools/expire_temp_access.py` removes expired entries from the file. It is meant to run every 30 minutes from a GitHub Actions workflow, which still has to be added.
+- **Clean-up:** the GitHub Actions workflow `.github/workflows/expire-temp-access.yml` runs `tools/expire_temp_access.py` every 30 minutes and removes expired entries. It can also be run by hand from the repository's Actions tab.
 - **Note:** because `data/temp-access.json` is public and kept in git history, a temporary password stays able to decrypt the workspace *as it was* while that entry existed. Re-run `tools/seal_workspaces.py` after sensitive temporary access to rotate the workspace keys.
 
 ## Restricted admin panel

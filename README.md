@@ -1,17 +1,20 @@
 # Sigmah Research Lab
 
-A sister concern of AICL. A one-page site for the lab's research areas, publications and contact.
+One-page site for the lab: research areas, publications, team (including Team HAVEN volunteers), and member/admin views.
 
-- **Repo:** `sigmahlab/sigmahlab` → `https://sigmahlab.github.io/sigmahlab/`
-- **Accent:** indigo `#3D3A8F` on the shared AICL Navy + Gold tokens
-- **Contact form:** opens the visitor's email app addressed to `sigmahresearchlab@outlook.com` (set by `data-mailto` on `#contact-form`)
+- **Live:** https://sigmahlab.github.io/sigmahlab/
+- **Accent:** indigo `#3D3A8F`
 
-## Content to confirm
+## Privacy
 
-- The three research areas are taken from the lab's paper topics (cardiovascular risk prediction, retinal-vessel and remote-sensing segmentation, architecture search).
-- Publications lists only the ICCIT 2026 paper (camera-ready submitted). Papers under review are deliberately not named. Add authors and a link once the proceedings are out.
-- No team names are shown. Add people only with their consent.
-- The hero figure is an illustration of a calibration curve, labelled as not lab data.
+The public page shows only name, role, university, skills and GitHub link for each person. No emails, phone numbers or chat IDs go on the site.
+
+## Member / Admin login
+
+The login is **client-side only** (passcode hashes in the page, session in `localStorage`). It keeps casual visitors out of the dashboard views but is not real security: anyone who reads the page code can open them. Nothing private is stored in the code.
+
+- The RA Work Tracker keeps logged hours and the hourly rate **only in the admin's browser** (`localStorage`). They are never published and don't sync between devices.
+- To change a passcode, replace its SHA-256 hash in `HASH` in `index.html` (`printf %s 'new-code' | sha256sum`).
 
 ## Preview
 

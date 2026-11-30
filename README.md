@@ -9,6 +9,17 @@ One-page site for the lab: research areas, publications, team (including Team HA
 
 The team is on its own view (`#team`, linked from the footer and "Work with us"), not on the home page. It shows only name, role, university, skills and GitHub link for each person. No personal emails, phone numbers or chat IDs go on the site; the only address shown is the lab's own `sigmahresearchlab@outlook.com`.
 
+## Member profiles
+
+Every member has a personal profile page at `people/<id>/` (for example `https://sigmahlab.github.io/sigmahlab/people/abdullah-al-bary-voban/`) that they can share as a portfolio. The Team page and all profiles read the same file, `assets/people.json`.
+
+- **Edit a profile:** change that person's entry in `assets/people.json` (bio, department, skills, links, progress). Can be done right on GitHub; no rebuild needed.
+- **Links:** `github` (username), `linkedin` (the part after `linkedin.com/in/`), `orcid` (`0000-0000-0000-0000`), `scholar` (the `user=` value from the Scholar URL), `researchgate` (the name after `researchgate.net/profile/`). Leave `null` to hide.
+- **Work progress:** add items like `{ "title": "Thesis chapter 2", "percent": 40, "note": "Draft in review", "updated": "2026-12-05" }`. 100% shows green.
+- **Photo:** put an image in `assets/people/` and set `"photo": "assets/people/<file>.jpg"`.
+- **Add a member:** add an entry, then run `python3 tools/make_profiles.py` to create their page.
+- Public info only: never add emails, phone numbers or chat IDs.
+
 ## RA daily attendance (Anita)
 
 1. Anita logs in with **Member Login** and the RA passcode. Her view has **Check in**, a live timer, and a ring toward today's 5 h.

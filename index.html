@@ -217,6 +217,14 @@
     .person .uni { font-size: 0.9375rem; }
     .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
     .skills li { font-size: 0.8125rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--ivory); color: var(--ink); }
+    .person-foot { margin-top: auto; padding-top: var(--s3); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2); }
+    .person-foot .gh { margin-top: 0; }
+    .profile-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 0.9375rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+    .profile-link:hover { color: var(--accent-deep); text-decoration: underline; }
+    .profile-link svg { width: 16px; height: 16px; }
+    .person h3 a { text-decoration: none; }
+    .person h3 a:hover { text-decoration: underline; }
+    .team-loading { color: var(--ink-muted); }
     .gh { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.9375rem; font-weight: 600; color: var(--accent-deep); text-decoration: none; align-self: flex-start; }
     .gh:hover { text-decoration: underline; }
     .gh svg { width: 18px; height: 18px; }
@@ -587,56 +595,7 @@
         <p>The people behind Sigmah’s research.</p>
       </div>
       <div class="wrap" style="padding-bottom: clamp(64px, 9vw, 112px)">
-        <div class="team-group" aria-labelledby="lab-title">
-          <div class="team-group-head"><h2 id="lab-title">Lab members</h2></div>
-          <ul class="people">
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">AP</span><div><h3>Anita Tasnim Proma</h3><p class="role">Research Assistant</p></div></div>
-            </li>
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">LA</span><div><h3>Lubna Jahan Tasrin Ananna</h3><p class="role">Research Intern</p></div></div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="team-group" aria-labelledby="haven-title">
-          <div class="team-group-head">
-            <h2 id="haven-title">Team HAVEN</h2>
-            <p>A research team that works with the lab.</p>
-          </div>
-          <ul class="people">
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">AV</span><div><h3>Abdullah Al Bary Voban</h3><p class="role">Team Leader</p></div></div>
-              <p class="uni">Nanjing University of Information Science and Technology (NUIST), China</p>
-              <ul class="skills" aria-label="Skills"><li>Deep learning</li><li>Medical image segmentation</li><li>Remote sensing segmentation</li><li>NAS</li><li>Mamba</li><li>Transformers</li><li>Python</li><li>PyTorch</li></ul>
-              <a class="gh" href="https://github.com/abvoban" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>abvoban</a>
-            </li>
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">SJ</span><div><h3>Shahriar Hossain Joy</h3><p class="role">Member</p></div></div>
-              <p class="uni">University of Rajshahi</p>
-              <ul class="skills" aria-label="Skills"><li>Python</li><li>SQL</li><li>Machine learning</li><li>Deep learning</li><li>NLP</li><li>Streamlit</li><li>Web scraping</li></ul>
-              <a class="gh" href="https://github.com/muhammadshahriar36" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>muhammadshahriar36</a>
-            </li>
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">NA</span><div><h3>Niaz Uddin Abir</h3><p class="role">Member</p></div></div>
-              <p class="uni">Daffodil International University</p>
-              <ul class="skills" aria-label="Skills"><li>Web development</li><li>Machine learning</li><li>Deep learning</li></ul>
-              <a class="gh" href="https://github.com/niaz-abir" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>niaz-abir</a>
-            </li>
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">UB</span><div><h3>Upal Barua</h3><p class="role">Member</p></div></div>
-              <p class="uni">East Delta University</p>
-              <ul class="skills" aria-label="Skills"><li>Web development</li><li>Machine learning</li><li>Deep learning</li></ul>
-              <a class="gh" href="https://github.com/upalbarua" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>upalbarua</a>
-            </li>
-            <li class="person">
-              <div class="person-top"><span class="avatar" aria-hidden="true">PG</span><div><h3>Pitom Ghosh</h3><p class="role">Member</p></div></div>
-              <p class="uni">Shahjalal University of Science and Technology (SUST)</p>
-              <ul class="skills" aria-label="Skills"><li>C</li><li>C++</li><li>Java</li><li>Python</li><li>React</li><li>Node.js</li><li>SQL</li><li>MongoDB</li></ul>
-              <a class="gh" href="https://github.com/Pitom-094" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>Pitom-094</a>
-            </li>
-          </ul>
-        </div>
+        <div id="team-groups" aria-live="polite"><p class="team-loading">Loading team…</p></div>
       </div>
     </section>
 
@@ -1285,6 +1244,35 @@
       logMsg.textContent = `Logged ${fmtH(hours)} h on ${date}.` + (off ? ` ${DAY[dayOf(date)]} is outside the Sunday–Wednesday schedule.` : '');
       logMsg.className = 'form-msg ok';
     });
+
+    // ---------- Team list (from assets/people.json, same data as the profile pages) ----------
+    (function loadTeam() {
+      const box = $('team-groups');
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      fetch('assets/people.json', { cache: 'no-cache' })
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then((d) => {
+          box.innerHTML = d.groups.map((g) => {
+            const people = d.people.filter((p) => p.group === g.id);
+            if (!people.length) return '';
+            return `<div class="team-group" aria-labelledby="g-${g.id}">
+              <div class="team-group-head"><h2 id="g-${g.id}">${esc(g.name)}</h2>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div>
+              <ul class="people">${people.map((p) => {
+                const url = `people/${p.id}/`;
+                return `<li class="person">
+                  <div class="person-top"><span class="avatar" aria-hidden="true">${esc(p.initials)}</span><div><h3><a href="${url}">${esc(p.name)}</a></h3><p class="role">${esc(p.role)}</p></div></div>
+                  ${p.university ? `<p class="uni">${esc(p.university)}</p>` : ''}
+                  ${p.skills && p.skills.length ? `<ul class="skills" aria-label="Skills">${p.skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+                  <div class="person-foot">
+                    ${p.links && p.links.github ? `<a class="gh" href="https://github.com/${esc(p.links.github)}" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>${esc(p.links.github)}</a>` : '<span></span>'}
+                    <a class="profile-link" href="${url}" aria-label="View ${esc(p.name)}’s profile">View profile<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+                  </div>
+                </li>`; }).join('')}</ul>
+            </div>`;
+          }).join('');
+        })
+        .catch(() => { box.innerHTML = '<p class="team-loading">The team list couldn’t load. Refresh the page to try again.</p>'; });
+    })();
 
     render(false);
   </script>

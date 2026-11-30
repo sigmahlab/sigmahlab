@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab Dashboard — SIGMAH Research Lab</title>
-  <meta name="description" content="Member, research assistant and admin dashboard for SIGMAH Research Lab.">
+  <title>Member Dashboard — SIGMAH Research Lab</title>
+  <meta name="description" content="Member and research assistant dashboard for SIGMAH Research Lab.">
   <meta name="robots" content="noindex">
   <meta name="generator" content="tools/build.py">
   <link rel="canonical" href="https://sigmahlab.github.io/sigmahlab/dashboard/">
   <meta name="theme-color" content="#134E5E">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SIGMAH Research Lab">
-  <meta property="og:title" content="Lab Dashboard — SIGMAH Research Lab">
-  <meta property="og:description" content="Member, research assistant and admin dashboard for SIGMAH Research Lab.">
+  <meta property="og:title" content="Member Dashboard — SIGMAH Research Lab">
+  <meta property="og:description" content="Member and research assistant dashboard for SIGMAH Research Lab.">
   <meta property="og:url" content="https://sigmahlab.github.io/sigmahlab/dashboard/">
   <meta property="og:image" content="https://sigmahlab.github.io/sigmahlab/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="SIGMAH Research Lab: Segmentation, Imaging &amp; Geo-spatial Machine Intelligence for Agriculture and Health">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Lab Dashboard — SIGMAH Research Lab">
-  <meta name="twitter:description" content="Member, research assistant and admin dashboard for SIGMAH Research Lab.">
+  <meta name="twitter:title" content="Member Dashboard — SIGMAH Research Lab">
+  <meta name="twitter:description" content="Member and research assistant dashboard for SIGMAH Research Lab.">
   <meta name="twitter:image" content="https://sigmahlab.github.io/sigmahlab/assets/og-card.png">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -43,10 +43,10 @@
       <div class="container">
         <div class="panel" style="max-width:640px">
           <h1 id="signin-title" tabindex="-1" style="font:700 32px/1.2 var(--sg-font-display)">Lab dashboard</h1>
-          <p class="panel-sub" style="margin-top:12px">Log in to open the member, research assistant or admin dashboard.</p>
+          <p class="panel-sub" style="margin-top:12px">Log in with your member passcode to open your dashboard.</p>
           <div class="btn-row" style="margin-top:24px">
-            <button class="btn btn-primary" type="button" data-login="member">Member Login</button>
-            <button class="btn btn-secondary" type="button" data-login="admin">Admin Login</button>
+            <button class="btn btn-primary" type="button" data-login>Log in</button>
+            <a class="btn btn-secondary" href="../register/">Register as a member</a>
           </div>
         </div>
       </div>
@@ -63,7 +63,7 @@
           </div>
           <div class="dash-actions">
             <a class="btn btn-quiet" href="../"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</a>
-            <button class="btn btn-secondary" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Logout</button>
+            <button class="btn btn-secondary" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Log out</button>
           </div>
         </div>
         <div class="panel">
@@ -84,7 +84,7 @@
           </div>
           <div class="dash-actions">
             <a class="btn btn-quiet" href="../"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</a>
-            <button class="btn btn-secondary" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Logout</button>
+            <button class="btn btn-secondary" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Log out</button>
           </div>
         </div>
 
@@ -160,102 +160,6 @@
             </table>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ================= Admin dashboard ================= -->
-    <section class="dash" id="admin-view" aria-labelledby="admin-title" hidden>
-      <div class="container">
-        <div class="dash-head">
-          <div>
-            <span class="tag who">Signed in as admin</span>
-            <h1 id="admin-title" tabindex="-1">Admin Dashboard</h1>
-            <p>Research assistant hours and attendance.</p>
-          </div>
-          <div class="dash-actions">
-            <a class="btn btn-quiet" href="../"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</a>
-            <button class="btn btn-secondary" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Admin Logout</button>
-          </div>
-        </div>
-
-        <div class="panel" aria-labelledby="imp-title">
-          <h2 id="imp-title">Add Anita’s daily report</h2>
-          <p class="panel-sub">Paste the report Anita sends after she checks out. You can paste several at once.</p>
-          <form class="import-form" id="import-form">
-            <label class="sr-only" for="import-text">Daily report</label>
-            <textarea id="import-text" placeholder="Paste the report here. It ends with a line starting #SIGMAH-RA"></textarea>
-            <div class="row-actions">
-              <button class="btn btn-primary" type="submit">Add to tracker</button>
-              <span class="form-msg" id="import-msg" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-        </div>
-
-        <div class="panel" aria-labelledby="ra-title">
-          <h2 id="ra-title">RA Work Tracker: Anita Tasnim Proma</h2>
-          <p class="panel-sub">Research Assistant. Everything here is saved only in this browser.</p>
-
-          <dl class="rules">
-            <div><dt>Work days</dt><dd>Sun–Wed</dd></div>
-            <div><dt>Hours per day</dt><dd>5 h</dd></div>
-            <div><dt>Monthly minimum</dt><dd>80 h</dd></div>
-            <div><dt>Monthly maximum</dt><dd>100 h</dd></div>
-          </dl>
-
-          <form class="rate-form" id="rate-form">
-            <label>Hourly rate (BDT)<input name="rate" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter rate"></label>
-            <button class="btn btn-sm btn-quiet" type="submit">Save rate</button>
-            <p class="form-msg" id="rate-msg" role="status" aria-live="polite"></p>
-          </form>
-
-          <div class="month-bar">
-            <label>Month<input type="month" id="ra-month"></label>
-            <p class="status" id="ra-status" role="status" aria-live="polite"></p>
-          </div>
-
-          <div class="meters">
-            <div>
-              <div class="meter-top"><span>Hours this month</span><b id="ra-hours">0 / 100 h</b></div>
-              <div class="track" role="progressbar" aria-label="Hours this month out of 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ra-hours-bar">
-                <div class="fill" id="ra-hours-fill"></div><span class="min-mark" title="80 h minimum"></span>
-              </div>
-              <div class="meter-foot"><span>0 h</span><span>Minimum 80 h</span><span>Maximum 100 h</span></div>
-            </div>
-            <div>
-              <div class="meter-top"><span>Toward the 80 h minimum</span><b id="ra-min">0%</b></div>
-              <div class="track" role="progressbar" aria-label="Progress toward the 80 hour minimum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ra-min-bar"><div class="fill" id="ra-min-fill"></div></div>
-              <div class="meter-foot"><span id="ra-days">0 work days logged</span><span id="ra-pay">Pay: set the rate to calculate</span></div>
-            </div>
-          </div>
-
-          <h3 style="margin-top: 28px; font-size: 1.25rem">Attendance</h3>
-          <p class="panel-sub" id="att-summary">Scheduled days this month.</p>
-          <ul class="cal" id="att-cal"></ul>
-          <div class="legend">
-            <span><i class="lg-present"></i>Present, 5 h</span>
-            <span><i class="lg-short"></i>Present, under 5 h</span>
-            <span><i class="lg-absent"></i>Absent</span>
-            <span><i class="lg-upcoming"></i>Upcoming</span>
-          </div>
-
-          <h3 style="margin-top: 28px; font-size: 1.25rem">Add hours by hand</h3>
-          <form class="log-form" id="log-form" novalidate>
-            <label>Date<input name="date" type="date" required></label>
-            <label>Hours<input name="hours" type="number" min="0.5" max="5" step="0.5" required placeholder="5"></label>
-            <label class="wide">Note <small>(optional)</small><input name="note" placeholder="What was worked on"></label>
-            <button class="btn btn-primary" type="submit">Log hours</button>
-          </form>
-          <p class="form-msg" id="log-msg" role="status" aria-live="polite"></p>
-
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Date</th><th>Day</th><th>Time</th><th class="num">Hours</th><th>Work</th><th>Source</th><th><span class="sr-only">Actions</span></th></tr></thead>
-              <tbody id="log-rows"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <p class="notice">This login runs in the browser only. It keeps casual visitors out of these views, but it is not secure: anyone who reads the page code can get in. All tracker data, including the rate, is saved only in this browser and is never published.</p>
       </div>
     </section>
 

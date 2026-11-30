@@ -45,19 +45,22 @@
     (p.admin_roles || []).forEach((r) => t.push(r));
     return t;
   }
-  /* 3.4 Person card: whole card links to the profile. */
+  const ghUser = (v) => String(v || '').replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\/+$/, '');
+  /* 3.4 Person card: the whole card opens the profile; the GitHub chip under the photo opens GitHub. */
   function personCard(p, extraTags) {
     const tags = (extraTags || roleTags(p));
-    return `<li data-areas="${esc((p.areas || []).join(' '))}"${p.vacant ? ' data-vacant' : ''}><a class="person" href="${url(`people/${p.id}/`)}">
+    const gh = !p.vacant && p.links && p.links.github ? ghUser(p.links.github) : '';
+    return `<li data-areas="${esc((p.areas || []).join(' '))}"${p.vacant ? ' data-vacant' : ''}><article class="person">
       <div class="photo">${avatarHTML(p)}</div>
+      ${gh ? `<a class="gh-chip" href="https://github.com/${esc(gh)}" rel="noopener" target="_blank" aria-label="${esc(p.name)} on GitHub (opens in a new tab)" title="github.com/${esc(gh)}">${icon('gh')}<span>${esc(gh)}</span>${icon('ext', 'ico ext')}</a>` : ''}
       <div class="body">
-        <h3>${esc(p.vacant ? p.title : p.name)}</h3>
+        <h3><a class="stretch" href="${url(`people/${p.id}/`)}">${esc(p.vacant ? p.title : p.name)}</a></h3>
         ${p.vacant ? '<p class="degree">Name to be announced</p>' : `<p class="title">${esc(p.title)}</p>`}
         ${tags.length ? `<ul class="tags">${tags.map((t) => `<li class="tag">${esc(t)}</li>`).join('')}</ul>` : ''}
         ${p.degree ? `<p class="degree">${esc(p.degree)}</p>` : ''}
         ${p.institution ? `<p class="inst">${esc(p.institution)}</p>` : ''}
-        <span class="more">View profile ${icon('arrow')}</span>
-      </div></a></li>`;
+        <span class="more" aria-hidden="true">View profile ${icon('arrow')}</span>
+      </div></article></li>`;
   }
 
   /* Citation card: one style everywhere. Authors are deliberately not shown. */
@@ -545,7 +548,64 @@
           ? `<a class="btn btn-primary" href="${esc(r.form_url || mail(r.role))}"${r.form_url ? ' rel="noopener"' : ''}>Apply ${icon(r.form_url ? 'ext' : 'send')}</a>${r.form_url ? '' : '<span class="small muted">Opens an email to the lab</span>'}`
           : '<span class="btn btn-disabled" aria-disabled="true">Closed</span>'}</div>
       </article></li>`).join('')}</ul>`) +
-      section(`<div class="notice-box"><span class="dlg-icon">${icon('chat', '')}</span><div><h3>Not sure which role fits?</h3><p>Write to us at <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> with your idea, a little about yourself and links to your work.</p></div></div>`, 'soft');
+      section(`<div class="notice-box"><span class="dlg-icon">${icon('user', '')}</span><div><h3>Want to become a lab member?</h3><p>Fill in the member registration form. Once it is reviewed you get a passcode to log in to the member dashboard.</p><div class="btn-row" style="margin-top:14px"><a class="btn btn-primary" href="${url('register/')}">Register as a member ${arrow}</a></div></div></div>
+        <div class="notice-box" style="margin-top:20px"><span class="dlg-icon">${icon('chat', '')}</span><div><h3>Not sure which role fits?</h3><p>Write to us at <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> with your idea, a little about yourself and links to your work.</p></div></div>`, 'soft');
+  }
+
+  // ---------- Member registration ----------
+  async function register() {
+    const [site, pos, areaD] = await Promise.all([data('site'), data('positions'), data('areas')]);
+    const areas = withSlug(areaD.items);
+    const roles = ['Research Assistant', 'Research Intern', 'Researcher', 'Team HAVEN member', 'Research collaborator', 'Other'];
+    const opt = (list) => list.map((v) => `<option>${esc(v)}</option>`).join('');
+    main.innerHTML = section(`<div class="two-col top">
+      <div>${heading('Become a Member', { split: 2, sub: 'Tell us about yourself and what you would like to work on. The lab reviews every registration and replies by email.' })}
+        <ol class="numbered" style="margin-top:8px">
+          <li><p><b>Register</b> with this form.</p></li>
+          <li><p><b>We review it</b> and may ask for a short call.</p></li>
+          <li><p><b>You get a member passcode</b> by email, and use <b>Log in</b> at the top of the site to open your dashboard.</p></li>
+        </ol>
+        <p class="small muted" style="margin-top:20px">Registering does not create an account straight away. Your details are used only to review your registration${pos.items.some((r) => r.open) ? `; see the <a href="${url('join/')}">open roles</a> too` : ''}.</p>
+      </div>
+      <form class="card form-grid" id="reg-form" novalidate>
+        <label>Full name<input name="name" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Phone / WhatsApp <small>(optional)</small><input name="phone" type="tel" autocomplete="tel" placeholder="+880…"></label>
+        <label>University / Institution<input name="institution" autocomplete="organization" required></label>
+        <label>Department <small>(optional)</small><input name="department"></label>
+        <label>Current status<select name="status">${opt(['Undergraduate student', 'Master’s student', 'PhD student', 'Graduate', 'Researcher / Faculty', 'Industry', 'Other'])}</select></label>
+        <label>Join as<select name="role">${opt(roles)}</select></label>
+        <label>Research area<select name="area">${opt(areas.map((a) => a.name).concat('Not sure yet'))}</select></label>
+        <label>GitHub <small>(optional)</small><input name="github" placeholder="username or link"></label>
+        <label>LinkedIn / Scholar / ORCID <small>(optional)</small><input name="profile" placeholder="link"></label>
+        <label class="wide">CV link <small>(optional)</small><input name="cv" type="url" placeholder="https://…"></label>
+        <label class="wide">About you and what you want to work on<textarea name="about" rows="5" required></textarea></label>
+        <label class="wide check"><input type="checkbox" name="consent" required> <span>I agree that SIGMAH Research Lab may keep these details to review my registration.</span></label>
+        <div class="wide row-actions"><button class="btn btn-primary" type="submit">Submit registration ${icon('send')}</button><span class="form-msg" id="reg-msg" role="status" aria-live="polite"></span></div>
+        ${site.registration_form_endpoint ? '' : `<p class="wide small muted">This opens your email app with your registration ready to send to ${esc(site.email)}.</p>`}
+      </form></div>`);
+    const f = main.querySelector('#reg-form'), msg = main.querySelector('#reg-msg');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!checkForm(f, ['name', 'email', 'institution', 'about'], msg)) return;
+      if (!f.elements.consent.checked) { msg.textContent = 'Please tick the consent box.'; msg.className = 'form-msg err'; f.elements.consent.focus(); return; }
+      const fields = [['Name', 'name'], ['Email', 'email'], ['Phone / WhatsApp', 'phone'], ['Institution', 'institution'], ['Department', 'department'],
+        ['Status', 'status'], ['Join as', 'role'], ['Research area', 'area'], ['GitHub', 'github'], ['Profile link', 'profile'], ['CV', 'cv'], ['About', 'about']];
+      const v = (n) => f.elements[n].value.trim();
+      if (site.registration_form_endpoint) {
+        msg.textContent = 'Sending…'; msg.className = 'form-msg';
+        try {
+          const r = await fetch(site.registration_form_endpoint, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.fromEntries(fields.map(([l, n]) => [l, v(n)]).concat([['_subject', `Member registration: ${v('name')}`]]))) });
+          if (!r.ok) throw new Error(r.status);
+          f.reset(); msg.textContent = 'Thank you. Your registration has been sent; we will reply by email.'; msg.className = 'form-msg ok';
+        } catch (err) { msg.innerHTML = `It couldn’t be sent. Please email <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>.`; msg.className = 'form-msg err'; }
+        return;
+      }
+      const bodyText = fields.map(([l, n]) => `${l}: ${v(n) || '-'}`).join('\n') + '\n\nConsent: yes';
+      location.href = `mailto:${site.email}?subject=${encodeURIComponent('Member registration: ' + v('name'))}&body=${encodeURIComponent(bodyText)}`;
+      msg.textContent = 'Your email app should open with the registration ready. Press Send there.'; msg.className = 'form-msg ok';
+    });
   }
 
   // ---------- 5.8 Training ----------
@@ -677,7 +737,7 @@
   }
 
   const R = { home, about: aboutOverview, vision, director, ethics, administration, achievements, why, people, profile, publications, research, area,
-    projects, join, training, contact, news, 'news-post': newsPost, '404': notFoundPage };
+    projects, join, register, training, contact, news, 'news-post': newsPost, '404': notFoundPage };
   if (R[PAGE]) {
     Promise.resolve().then(R[PAGE]).catch((err) => {
       console.error(err);

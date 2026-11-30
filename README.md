@@ -14,7 +14,8 @@ Static site (plain HTML, CSS and JavaScript) for SIGMAH Research Lab, hosted on 
 | `styles/site.css` | Shared components: header, banner, section heading, cards, buttons, footer, dashboard. |
 | `js/layout.js` | Adds the header (with the About menu), page banner, footer, Notice/Blog popups, login and theme switch to every page. |
 | `js/pages.js` | Builds each page's content from `data/*.json`. Empty sections are not shown. |
-| `js/dashboard.js` | Member / RA / Admin dashboards (`dashboard/`). |
+| `js/dashboard.js` | Member and RA dashboards (`dashboard/`). |
+| `js/admin.js` | Restricted admin panel (RA work tracker). |
 | `tools/build.py` | Writes every page's HTML from one template, plus `sitemap.xml`, `robots.txt` and `feed.xml`. |
 | `tools/make_images.py` | Makes the share card (`assets/og-card.png`) and favicons. |
 
@@ -44,16 +45,27 @@ It creates the new page (and removes pages for entries you deleted). Text-only e
 
 ## RA daily attendance (Anita)
 
-1. Anita logs in with **Member Login** and the RA passcode; the Dashboard shows **Check in**, a live timer and a ring toward today's 5 h.
+1. Anita uses **Log in** with the RA passcode; her dashboard shows **Check in**, a live timer and a ring toward today's 5 h.
 2. At the end of the day she writes what she worked on and taps **Check out**. The page builds a short daily report.
 3. She sends it with **Send on WhatsApp** or **Copy report**.
-4. The admin logs in with **Admin Login** and pastes it into **Add Anita's daily report**. Hours are recomputed from the times (capped at 5 h/day) and the attendance calendar marks the day present.
+4. The admin opens the restricted admin panel and pastes it into **Add Anita's daily report**. Hours are recomputed from the times (capped at 5 h/day) and the attendance calendar marks the day present.
 
 Rules: Sunday–Wednesday, 5 h/day, 80 h minimum and 100 h maximum a month. The hourly rate is entered by the admin and is stored only in the admin's browser.
 
-## Member / Admin login
+## Log in / Log out and member registration
 
-Client-side only (passcode hashes in `js/layout.js`, session in `localStorage`). It keeps casual visitors out of the dashboards but is **not real security**. Nothing private is stored in the code; tracker data never leaves the browser. To change a passcode, replace its SHA-256 hash in `HASH` (`printf %s 'new-code' | sha256sum`).
+- **Log in** (top right and footer) is one button for members and the research assistant. It becomes **Log out** while signed in. The passcode decides which dashboard opens (`dashboard/`).
+- **Register** (`register/`) is the member registration form. With `registration_form_endpoint` empty in `data/site.json` it opens the applicant's email app with the details filled in; add a Formspree (or similar) URL to receive registrations directly. Registering does not create an account: the lab reviews it and emails the person a member passcode.
+- Member passcodes: SHA-256 hashes in `HASH` in `js/layout.js` (`printf %s 'new-code' | sha256sum`). This is client-side only and keeps casual visitors out; it is **not real security**.
+
+## Restricted admin panel
+
+The RA work tracker lives on a separate admin page that is not linked anywhere, not in the sitemap and marked `noindex`. Its address and passcode are kept in `~/.config/sigmah-lab/admin-access.txt` on the admin's computer, not in this repo.
+
+- The passcode is checked against a salted PBKDF2-SHA-256 hash (600,000 rounds) in `js/admin.js`, so guessing it from the public hash is impractical. After 5 wrong attempts the form locks for a growing time.
+- The admin session lives in `sessionStorage`: it ends when the browser closes or after 30 minutes without activity, and **Log out** ends it at once.
+- To change the passcode: `python3 tools/set_admin_passcode.py` (or `--choose` to type your own), then commit and push `js/admin.js`.
+- Limits: this is a static site in a public repo, so the page address can be found by reading the repo. What protects the tracker is the passcode, plus the fact that all tracker data stays in the admin's own browser and is never published.
 
 ## Preview locally
 

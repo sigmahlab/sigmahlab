@@ -223,10 +223,11 @@
   <dialog id="login-dialog" aria-labelledby="login-title">
     <form class="dlg" id="login-form" novalidate>
       <span class="dlg-icon">${icon('lock', '')}</span>
-      <h2 id="login-title">Member Login</h2>
-      <p id="login-help">Enter your member passcode.</p>
+      <h2 id="login-title">Log in</h2>
+      <p id="login-help">Enter the member passcode the lab gave you.</p>
       <label>Passcode<input type="password" name="passcode" autocomplete="current-password" required></label>
       <p class="form-msg" id="login-msg" role="status" aria-live="polite"></p>
+      <p class="small">Not a member yet? <a href="${url('register/')}">Register here</a>.</p>
       <div class="dlg-actions">
         <button type="button" class="btn btn-quiet" data-close>Cancel</button>
         <button type="submit" class="btn btn-primary">Log in</button>
@@ -248,13 +249,13 @@
     });
   }
 
-  // ---------- Login (client-side only; NOT real security) ----------
+  // ---------- Member login (client-side only; NOT real security). The admin panel has its own login. ----------
   const HASH = {
     member: '357e4566abcd217c2c566647e46d93010cae9689d5de55c82f6cfd00877c0482',
     ra: '269b969057f258bd427872479f478c069ef4b9f74ccc6d12ce0dcd66582c6b48',
-    admin: 'b4af0a638c80e721efb4f2c0d9d52b0132435be7794b0145f3ee53dbd0ddeca9',
   };
   const SESSION = 'sigmah.session';
+  if (store.get(SESSION) && !HASH[store.get(SESSION)]) store.del(SESSION); // drop old admin sessions
   async function sha256(t) {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
     return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -262,23 +263,23 @@
   function renderUtil() {
     const role = store.get(SESSION);
     const auth = role
-      ? `<a class="util-btn solid" href="${url('dashboard/')}">${icon('grid')}My dashboard</a><button type="button" class="util-btn" data-logout>${icon('out')}${role === 'admin' ? 'Admin logout' : 'Logout'}</button>`
-      : `<button type="button" class="util-btn" data-login="member">${icon('user')}Member Login</button><button type="button" class="util-btn solid" data-login="admin">${icon('lock')}Admin Login</button>`;
+      ? `<a class="util-btn" href="${url('dashboard/')}">${icon('grid')}My dashboard</a><button type="button" class="util-btn solid" data-logout>${icon('out')}Log out</button>`
+      : `<a class="util-btn" href="${url('register/')}">${icon('pen')}Register</a><button type="button" class="util-btn solid" data-login>${icon('user')}Log in</button>`;
     const html = `<button type="button" class="util-btn" data-info="notice">${icon('bell')}Notice</button>
       <button type="button" class="util-btn" data-info="blog">${icon('pen')}Blog</button>${auth}
       <button type="button" class="util-btn" data-theme-toggle></button>`;
     document.querySelectorAll('[data-util]').forEach((el) => { el.innerHTML = html; });
+    document.querySelectorAll('[data-auth-foot]').forEach((b) => { // footer: one button that is Log in or Log out
+      b.textContent = role ? 'Log out' : 'Log in';
+      b.toggleAttribute('data-login', !role); b.toggleAttribute('data-logout', !!role);
+    });
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
   }
   renderUtil();
 
   const loginForm = $('login-form'), loginMsg = $('login-msg');
-  let loginKind = 'member';
-  function openLogin(kind) {
+  function openLogin() {
     if (store.get(SESSION)) { location.href = url('dashboard/'); return; } // already signed in
-    loginKind = kind === 'admin' ? 'admin' : 'member';
-    $('login-title').textContent = loginKind === 'admin' ? 'Admin Login' : 'Member Login';
-    $('login-help').textContent = loginKind === 'admin' ? 'Enter the admin passcode.' : 'Enter your member passcode.';
     loginForm.reset(); loginMsg.textContent = ''; loginMsg.className = 'form-msg';
     loginForm.elements.passcode.removeAttribute('aria-invalid');
     closeNav();
@@ -291,7 +292,7 @@
     if (!f.value) return bad('Enter the passcode.');
     if (!window.crypto || !crypto.subtle) return bad('Login needs a secure (https) connection.');
     const h = await sha256(f.value);
-    const role = loginKind === 'admin' ? (h === HASH.admin ? 'admin' : null) : (h === HASH.member ? 'member' : h === HASH.ra ? 'ra' : null);
+    const role = h === HASH.member ? 'member' : h === HASH.ra ? 'ra' : null;
     if (!role) return bad('That passcode isn’t right. Try again.');
     store.set(SESSION, role);
     location.href = url('dashboard/');
@@ -316,7 +317,7 @@
   document.addEventListener('click', (e) => {
     const t = e.target;
     const li = t.closest('[data-login]');
-    if (li) { e.preventDefault(); openLogin(li.dataset.login); return; }
+    if (li) { e.preventDefault(); openLogin(); return; }
     const inf = t.closest('[data-info]');
     if (inf) { e.preventDefault(); openInfo(inf.dataset.info); return; }
     if (t.closest('[data-logout]')) {
@@ -379,7 +380,7 @@
     const gh = site.socials && site.socials.github;
     if (gh) contact.push(`<li>${icon('gh')}<a href="${esc(gh)}" rel="noopener">${esc(gh.replace(/^https?:\/\/(www\.)?/, ''))}</a></li>`);
     const socials = SOCIAL.filter(([k]) => site.socials && site.socials[k]).map(([k, label, ic]) =>
-      `<li><a href="${esc(site.socials[k])}" rel="noopener" aria-label="${label}" title="${label}">${icon(ic)}</a></li>`).join('');
+      `<li><a href="${esc(site.socials[k])}" rel="noopener" target="_blank" title="${esc(site.socials[k].replace(/^https?:\/\/(www\.)?/, ''))}"><span class="s-ico">${icon(ic)}</span><small>${label}</small></a></li>`).join('');
     const links = MENU.filter(([, , h]) => h !== null).map(([, l, h]) => `<li><a href="${url(h)}">${l}</a></li>`);
     links.splice(1, 0, `<li><a href="${url('about/')}">About</a></li>`);
     return `<footer class="sg-footer"><div class="container">
@@ -391,7 +392,8 @@
       <ul class="foot-links" aria-label="Site links">${links.join('')}
         <li><button type="button" data-info="notice">Notice</button></li>
         <li><button type="button" data-info="blog">Blog</button></li>
-        <li><button type="button" data-login="member">Member Login</button></li>
+        <li><a href="${url('register/')}">Register</a></li>
+        <li><button type="button" data-login data-auth-foot>Log in</button></li>
       </ul>
       <hr class="foot-rule">
       <div class="foot-base">
@@ -408,6 +410,7 @@
     if (site.socials && site.socials.github) left.push(`<a href="${esc(site.socials.github)}" rel="noopener">${icon('gh')}GitHub</a>`);
     $('util-left').innerHTML = left.join('');
     main.insertAdjacentHTML('afterend', footerHTML(site));
+    renderUtil();
     return site;
   }).catch(() => {
     main.insertAdjacentHTML('afterend', footerHTML({ name: 'SIGMAH Research Lab' }));

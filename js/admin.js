@@ -1,0 +1,211 @@
+/* SIGMAH Research Lab: restricted admin panel (RA work tracker).
+   The page address is not linked anywhere and is excluded from search engines.
+   The passcode is checked against a slow salted hash (PBKDF2); the session lives in sessionStorage
+   and ends when the browser closes or after 30 minutes idle. All tracker data stays in this browser. */
+(function () {
+    'use strict';
+    const SG = window.SG;
+    const $ = (id) => document.getElementById(id);
+    const store = SG.store;
+    const pad = (n) => String(n).padStart(2, '0');
+    const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const dayOf = (iso) => new Date(iso + 'T00:00:00').getDay();
+    const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const fmtH = (h) => (Math.round(h * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const minsBetween = (a, b) => { const [ah, am] = a.split(':').map(Number); const [bh, bm] = b.split(':').map(Number); return (bh * 60 + bm) - (ah * 60 + am); };
+    const RULES = { min: 80, max: 100, perDay: 5, days: [0, 1, 2, 3] };
+
+    // ---------- Admin passcode gate ----------
+    // PBKDF2-SHA-256 hash of the admin passcode (never the passcode itself). Change it with:
+    //   python3 tools/set_admin_passcode.py
+    const ADMIN = { salt: 'a96495a5860f83ff962e20f9db9604e7', iterations: 600000, hash: 'd4348b1e517ffe2c14c31fe226c5bab93a355ea050c7f87a4280ac7cbd313f37' };
+    const KEY = 'sigmah.admin.until';   // sessionStorage: ends when the browser closes
+    const FAIL = 'sigmah.admin.fail';   // failed attempts, for the lockout
+    const IDLE = 30 * 60 * 1000;        // sign out after 30 minutes without activity
+    const ss = {
+      get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* blocked */ } },
+      del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* blocked */ } },
+    };
+    const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const unhex = (h) => new Uint8Array((h.match(/../g) || []).map((x) => parseInt(x, 16)));
+    async function derive(pass) {
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+      return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unhex(ADMIN.salt), iterations: ADMIN.iterations, hash: 'SHA-256' }, key, 256));
+    }
+    const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+    const signedIn = () => Number(ss.get(KEY)) > Date.now();
+    const touch = () => ss.set(KEY, String(Date.now() + IDLE));
+    const fails = () => { try { return JSON.parse(store.get(FAIL)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+    const gateMsg = $('gate-msg'), gateForm = $('admin-login');
+    let tracker = false;
+    // ---------- Admin: tracker, import, attendance ----------
+    const LOGS = 'sigmah.ra.anita.logs', RATE = 'sigmah.ra.anita.rate';
+    const loadLogs = () => { try { return JSON.parse(store.get(LOGS) || '[]'); } catch { return []; } };
+    const saveLogs = (l) => store.set(LOGS, JSON.stringify(l));
+    const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const monthInput = $('ra-month'), logForm = $('log-form'), logMsg = $('log-msg');
+    const now0 = new Date();
+    monthInput.value = isoDate(now0).slice(0, 7);
+    logForm.elements.date.value = isoDate(now0);
+
+    function renderTracker() {
+      const month = monthInput.value;
+      const logs = loadLogs().filter((l) => l.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
+      const byDate = {};
+      logs.forEach((l) => { byDate[l.date] = (byDate[l.date] || 0) + l.hours; });
+      const total = Object.values(byDate).reduce((s, h) => s + Math.min(RULES.perDay, h), 0);
+      const rate = Number(store.get(RATE)) || 0;
+      $('rate-form').elements.rate.value = rate || '';
+
+      $('ra-hours').textContent = `${fmtH(total)} / ${RULES.max} h`;
+      const hf = $('ra-hours-fill');
+      hf.style.width = Math.min(100, total / RULES.max * 100) + '%';
+      hf.className = 'fill' + (total > RULES.max ? ' over' : total >= RULES.min ? ' ok' : '');
+      $('ra-hours-bar').setAttribute('aria-valuenow', String(Math.round(Math.min(total, RULES.max))));
+      const minPct = Math.min(100, total / RULES.min * 100);
+      $('ra-min').textContent = Math.round(minPct) + '%';
+      $('ra-min-fill').style.width = minPct + '%';
+      $('ra-min-fill').className = 'fill' + (minPct >= 100 ? ' ok' : '');
+      $('ra-min-bar').setAttribute('aria-valuenow', String(Math.round(minPct)));
+      const nDays = Object.keys(byDate).length;
+      $('ra-days').textContent = `${nDays} work day${nDays === 1 ? '' : 's'} logged`;
+      const billable = Math.min(total, RULES.max);
+      $('ra-pay').textContent = rate ? `Pay: ${(billable * rate).toLocaleString('en-US')} BDT (${fmtH(billable)} h × ${rate.toLocaleString('en-US')})` : 'Pay: set the rate to calculate';
+      const st = $('ra-status');
+      if (total > RULES.max) { st.textContent = `${fmtH(total - RULES.max)} h over the maximum`; st.className = 'status err'; }
+      else if (total >= RULES.min) { st.textContent = 'Minimum reached'; st.className = 'status ok'; }
+      else { st.textContent = `${fmtH(RULES.min - total)} h to reach the minimum`; st.className = 'status warn'; }
+
+      // Attendance calendar: every scheduled day (Sun–Wed) in the month
+      const [y, m] = month.split('-').map(Number);
+      const today = isoDate(new Date());
+      const cal = $('att-cal'); cal.innerHTML = '';
+      let present = 0, absent = 0, due = 0;
+      for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+        const iso = `${y}-${pad(m)}-${pad(d)}`, dow = dayOf(iso), h = byDate[iso] || 0;
+        const scheduled = RULES.days.includes(dow);
+        if (!scheduled && !h) continue;
+        let cls, label;
+        if (h >= RULES.perDay) { cls = 'present'; label = `${fmtH(h)} h`; }
+        else if (h > 0) { cls = 'short'; label = `${fmtH(h)} h`; }
+        else if (iso < today) { cls = 'absent'; label = 'Absent'; }
+        else { cls = ''; label = iso === today ? 'Today' : 'Upcoming'; }
+        if (scheduled && iso <= today) { due++; if (h > 0) present++; else if (iso < today) absent++; }
+        const li = document.createElement('li');
+        li.className = cls + (iso === today ? ' today' : '');
+        li.innerHTML = `<b>${DAY[dow].slice(0, 3)} ${d}</b><span>${label}${scheduled ? '' : ' (extra day)'}</span>`;
+        cal.appendChild(li);
+      }
+      $('att-summary').textContent = due ? `Present on ${present} of ${due} scheduled days so far${absent ? `, absent on ${absent}` : ''}.` : 'No scheduled days have passed yet this month.';
+
+      const rows = $('log-rows'); rows.innerHTML = '';
+      if (!logs.length) { rows.innerHTML = '<tr><td colspan="7" class="empty">No hours logged for this month yet.</td></tr>'; return; }
+      for (const l of logs) {
+        const tr = document.createElement('tr');
+        const off = !RULES.days.includes(dayOf(l.date));
+        tr.innerHTML = '<td></td><td></td><td></td><td class="num"></td><td class="note"></td><td><span class="src"></span></td><td><button class="del" type="button">Delete</button></td>';
+        tr.children[0].textContent = l.date;
+        tr.children[1].textContent = DAY[dayOf(l.date)] + (off ? ' (off day)' : '');
+        tr.children[2].textContent = l.in && l.out ? `${l.in} – ${l.out}` : '—';
+        tr.children[3].textContent = fmtH(l.hours);
+        tr.children[4].textContent = l.note || '—';
+        tr.querySelector('.src').textContent = l.source === 'report' ? 'Report' : 'Manual';
+        const del = tr.querySelector('.del');
+        del.setAttribute('aria-label', `Delete entry for ${l.date}`);
+        del.addEventListener('click', () => { saveLogs(loadLogs().filter((x) => x.id !== l.id)); renderTracker(); logMsg.textContent = `Deleted the entry for ${l.date}.`; logMsg.className = 'form-msg'; });
+        rows.appendChild(tr);
+      }
+    }
+    monthInput.addEventListener('change', renderTracker);
+
+    $('rate-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = Number(e.target.elements.rate.value), msg = $('rate-msg');
+      if (!(v > 0)) { msg.textContent = 'Enter a rate above 0.'; msg.className = 'form-msg err'; return; }
+      store.set(RATE, String(v)); msg.textContent = 'Rate saved in this browser.'; msg.className = 'form-msg ok'; renderTracker();
+    });
+
+    $('import-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ta = $('import-text'), msg = $('import-msg');
+      const re = /#SIGMAH-RA\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})\s+([\d.]+)(?:\s*\|\s*(.*))?/g;
+      const found = [...ta.value.matchAll(re)];
+      if (!found.length) { msg.textContent = 'No report found. Paste the whole message, including the line that starts with #SIGMAH-RA.'; msg.className = 'form-msg err'; ta.focus(); return; }
+      let logs = loadLogs(); const added = [];
+      for (const [, date, tin, tout, , note] of found) {
+        const mins = minsBetween(tin, tout);
+        if (mins <= 0) continue;
+        const hours = Math.min(RULES.perDay, Math.round(mins / 6) / 10); // recompute from times, don't trust the hours field
+        logs = logs.filter((l) => !(l.date === date && l.source === 'report'));
+        logs.push({ id: newId(), date, in: tin, out: tout, hours, note: (note || '').trim(), source: 'report' });
+        added.push(`${date} (${fmtH(hours)} h)`);
+      }
+      if (!added.length) { msg.textContent = 'The report’s times don’t make sense (check-out before check-in).'; msg.className = 'form-msg err'; return; }
+      saveLogs(logs); ta.value = '';
+      monthInput.value = found[found.length - 1][1].slice(0, 7);
+      renderTracker();
+      msg.textContent = `Added ${added.join(', ')}.`; msg.className = 'form-msg ok';
+    });
+
+    logForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = logForm.elements.date.value, hours = Number(logForm.elements.hours.value), note = logForm.elements.note.value.trim();
+      ['date', 'hours'].forEach((n) => logForm.elements[n].removeAttribute('aria-invalid'));
+      const fail = (name, text) => { const f = logForm.elements[name]; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'log-msg'); logMsg.textContent = text; logMsg.className = 'form-msg err'; f.focus(); };
+      if (!date) return fail('date', 'Choose a date.');
+      if (!(hours > 0) || hours > RULES.perDay) return fail('hours', `Enter between 0.5 and ${RULES.perDay} hours.`);
+      const logs = loadLogs();
+      const same = logs.filter((l) => l.date === date).reduce((s, l) => s + l.hours, 0);
+      if (same + hours > RULES.perDay) return fail('hours', `That would make ${fmtH(same + hours)} h on ${date}; the daily limit is ${RULES.perDay} h.`);
+      logs.push({ id: newId(), date, hours, note, source: 'manual' });
+      if (!saveLogs(logs)) return fail('date', 'This browser blocked saving. Try a normal (not private) window.');
+      if (!date.startsWith(monthInput.value)) monthInput.value = date.slice(0, 7);
+      logForm.elements.hours.value = ''; logForm.elements.note.value = '';
+      renderTracker();
+      const off = !RULES.days.includes(dayOf(date));
+      logMsg.textContent = `Logged ${fmtH(hours)} h on ${date}.` + (off ? ` ${DAY[dayOf(date)]} is outside the Sunday–Wednesday schedule.` : '');
+      logMsg.className = 'form-msg ok';
+    });
+
+    // ---------- Show the gate or the tracker ----------
+    function show(note) {
+      const ok = signedIn();
+      $('admin-gate').hidden = ok;
+      $('admin-view').hidden = !ok;
+      if (ok) { touch(); renderTracker(); $('admin-title').focus({ preventScroll: true }); }
+      else { gateForm.reset(); gateMsg.textContent = note || ''; gateMsg.className = 'form-msg'; gateForm.elements.passcode.focus(); }
+    }
+    gateForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = gateForm.elements.passcode, btn = gateForm.querySelector('button[type="submit"]');
+      const bad = (m) => { gateMsg.textContent = m; gateMsg.className = 'form-msg err'; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'gate-msg'); f.select(); };
+      const lock = fails();
+      if (Date.now() < lock.until) return bad(`Too many attempts. Try again in ${Math.ceil((lock.until - Date.now()) / 1000)} s.`);
+      if (!ADMIN.hash || !ADMIN.salt) return bad('The admin passcode has not been set up.');
+      if (!f.value) return bad('Enter the passcode.');
+      if (!window.crypto || !crypto.subtle) return bad('This page needs a secure (https) connection.');
+      btn.disabled = true; btn.textContent = 'Checking…';
+      let ok = false;
+      try { ok = same(await derive(f.value), ADMIN.hash); } finally { btn.disabled = false; btn.textContent = 'Log in'; }
+      if (!ok) {
+        const n = lock.n + 1;
+        store.set(FAIL, JSON.stringify({ n, until: n >= 5 ? Date.now() + 60000 * 2 ** (n - 5) : 0 }));
+        return bad(n >= 5 ? 'Wrong passcode. The form is locked for a while.' : 'Wrong passcode.');
+      }
+      store.del(FAIL);
+      f.removeAttribute('aria-invalid');
+      touch();
+      show();
+    });
+    document.addEventListener('click', (e) => {
+      const out = e.target.closest('[data-admin-logout]');
+      if (!out) return;
+      ss.del(KEY);
+      if (out.tagName !== 'A') { e.preventDefault(); show('You are logged out.'); }
+    });
+    ['click', 'keydown', 'scroll'].forEach((ev) => document.addEventListener(ev, () => { if (!$('admin-view').hidden && signedIn()) touch(); }, { passive: true }));
+    setInterval(() => { if (!$('admin-view').hidden && !signedIn()) show('Logged out after 30 minutes without activity.'); }, 20000);
+    show();
+})();

@@ -29,6 +29,9 @@ MARK = '<meta name="generator" content="tools/build.py">'
 SITE = json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8"))
 BASE = SITE["url"].rstrip("/") + "/"
 NAME = SITE["name"]
+# Restricted admin panel: unlisted (not linked, not in the sitemap, noindex). Not a secret on its own:
+# the passcode (js/admin.js, tools/set_admin_passcode.py) is what protects it.
+ADMIN_PATH = "console-k7v2q9xm4d/"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap"
 
 
@@ -178,9 +181,14 @@ def main():
          desc="Training programmes from SIGMAH Research Lab in machine learning, deep learning and image segmentation.")
     page("contact/", page="contact", title="Contact", banner="Contact",
          desc=f"Contact SIGMAH Research Lab in {SITE.get('address', 'Dhaka')} by email or through the contact form.")
+    page("register/", page="register", nav="join", title="Member Registration", banner="Member Registration", crumbs="Join Us|join/",
+         desc="Register to become a member of SIGMAH Research Lab.")
     dash = (ROOT / "tools" / "templates" / "dashboard.html").read_text(encoding="utf-8")
-    page("dashboard/", page="dashboard", nav="none", title="Lab Dashboard", noindex=True, content=dash, extra_js="dashboard.js",
-         desc="Member, research assistant and admin dashboard for SIGMAH Research Lab.")
+    page("dashboard/", page="dashboard", nav="none", title="Member Dashboard", noindex=True, content=dash, extra_js="dashboard.js",
+         desc="Member and research assistant dashboard for SIGMAH Research Lab.")
+    admin = (ROOT / "tools" / "templates" / "admin.html").read_text(encoding="utf-8")
+    page(ADMIN_PATH, page="admin", nav="none", title="Restricted", noindex=True, content=admin, extra_js="admin.js",
+         desc="Restricted area.")
     page("", page="404", nav="none", title="Page not found", banner="Page not found", noindex=True, is_404=True,
          desc="This page doesn’t exist on the SIGMAH Research Lab website.")
 
@@ -218,6 +226,7 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{esc(BASE + p)}</loc><lastmod>{today}</lastmod></url>\n" for p in sitemap)
         + "</urlset>\n", encoding="utf-8")
+    # The admin panel is deliberately not listed here (robots.txt is public); its pages carry noindex instead.
     (ROOT / "robots.txt").write_text(f"User-agent: *\nDisallow: /sigmahlab/dashboard/\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
 
     def rfc822(d):

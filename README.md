@@ -7,7 +7,16 @@ One-page site for the lab: research areas, publications, team (including Team HA
 
 ## Privacy
 
-The public page shows only name, role, university, skills and GitHub link for each person. No emails, phone numbers or chat IDs go on the site.
+The team is on its own view (`#team`, linked from the footer and "Work with us"), not on the home page. It shows only name, role, university, skills and GitHub link for each person. No personal emails, phone numbers or chat IDs go on the site; the only address shown is the lab's own `sigmahresearchlab@outlook.com`.
+
+## RA daily attendance (Anita)
+
+1. Anita logs in with **Member Login** and the RA passcode. Her view has **Check in**, a live timer, and a ring toward today's 5 h.
+2. At the end of the day she writes what she worked on and taps **Check out**. The page builds a short daily report.
+3. She sends it with **Send on WhatsApp** (she picks the admin's chat) or **Copy report**.
+4. The admin pastes it into **Admin Dashboard → Add Anita's daily report**. Hours are recomputed from the check-in/out times (capped at 5 h/day), and the attendance calendar marks the day present.
+
+Each browser keeps its own data, which is why the report step exists: it carries the day from Anita's phone to the admin's browser.
 
 ## Member / Admin login
 

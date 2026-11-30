@@ -30,8 +30,11 @@
       --accent-darkest: #1C1A47;
       --accent-wash: #ECEBF7;
       --ok: #2F6B3A;
+      --ok-wash: #E3F0E5;
       --warn: #8A5A00;
+      --warn-wash: #F7EBD3;
       --err: #A3312A;
+      --err-wash: #F6E1DF;
 
       --font-display: "Fraunces", Georgia, serif;
       --font-body: "Public Sans", system-ui, sans-serif;
@@ -54,6 +57,16 @@
     h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
     p { margin: 0; text-wrap: pretty; }
     [hidden] { display: none !important; }
+    .ico { width: 18px; height: 18px; flex: none; }
+    .btn-lg .ico { width: 22px; height: 22px; }
+    .nav-links button { display: inline-flex; align-items: center; gap: 6px; }
+    .nav-links button .ico { width: 16px; height: 16px; }
+    .contact-line { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--s4); font-weight: 600; color: var(--accent-deep); text-decoration: none; min-height: 32px; }
+    .contact-line:hover { text-decoration: underline; }
+    .contact-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+    .contact-grid .contact-actions .btn { margin-top: 0; }
+    .foot-grid a .ico { width: 16px; height: 16px; margin-right: 8px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
     .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 14px; border-radius: var(--r-sm); z-index: 100; font-weight: 600; }
     .skip:focus { left: 8px; }
@@ -74,18 +87,22 @@
     .nav-auth { display: flex; gap: var(--s2); }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 0.9375rem/1 var(--font-body); padding: 13px 20px; border-radius: var(--r-sm); text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease-out); }
     .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
     .btn-sm { padding: 10px 14px; font-size: 0.875rem; }
+    .btn-lg { padding: 18px 28px; font-size: 1.0625rem; }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: var(--accent-deep); }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-deep); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ok:hover:not(:disabled) { background: #245230; }
     .btn-line { border-color: var(--ink); color: var(--ink); background: transparent; }
-    .btn-line:hover { background: var(--ink); color: var(--paper); }
+    .btn-line:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
     .btn-quiet { border-color: var(--line); color: var(--ink); background: var(--paper); }
-    .btn-quiet:hover { border-color: var(--ink-muted); }
+    .btn-quiet:hover:not(:disabled) { border-color: var(--ink-muted); }
     .menu-btn { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; background: none; border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--ink); cursor: pointer; }
     .menu-btn svg { width: 20px; height: 20px; }
     .menu-btn .i-close, .menu-btn[aria-expanded="true"] .i-open { display: none; }
     .menu-btn[aria-expanded="true"] .i-close { display: block; }
-    @media (max-width: 1080px) {
+    @media (max-width: 1000px) {
       .menu-btn { display: inline-flex; }
       .nav { position: absolute; top: 72px; left: 0; right: 0; display: none; flex-direction: column; align-items: stretch; gap: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: var(--s2) var(--gutter) var(--s5); max-height: calc(100vh - 72px); overflow-y: auto; }
       .nav.open { display: flex; }
@@ -130,7 +147,6 @@
     @media (max-width: 760px) { .section-head { grid-template-columns: 1fr; gap: var(--s4); margin-bottom: var(--s6); } }
     .band-paper { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
-    /* Research areas */
     .areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); }
     .areas li { border-top: 2px solid var(--accent); padding-top: var(--s5); }
     .areas svg { width: 28px; height: 28px; color: var(--accent); }
@@ -138,7 +154,6 @@
     .areas p { margin-top: var(--s3); color: var(--ink-muted); font-size: 0.9875rem; }
     @media (max-width: 860px) { .areas { grid-template-columns: 1fr; } }
 
-    /* Publications */
     .pubs { list-style: none; margin: 0; padding: 0; max-width: 900px; }
     .pub { display: grid; grid-template-columns: 140px 1fr; gap: var(--s5); padding: var(--s5) 0; border-top: 1px solid var(--line); }
     .pub:last-child { border-bottom: 1px solid var(--line); }
@@ -150,26 +165,6 @@
     .pubs-note { margin-top: var(--s5); color: var(--ink-muted); font-size: 0.9375rem; max-width: 60ch; }
     @media (max-width: 600px) { .pub { grid-template-columns: 1fr; gap: var(--s2); } }
 
-    /* Team */
-    .team-group + .team-group { margin-top: var(--s8); }
-    .team-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3) var(--s4); margin-bottom: var(--s5); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
-    .team-group-head h3 { font-size: 1.75rem; }
-    .team-group-head p { color: var(--ink-muted); font-size: 0.9375rem; flex-basis: 100%; }
-    .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s4); }
-    .person { background: var(--ivory); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
-    .band-paper .person { background: var(--ivory); }
-    .person-top { display: flex; gap: var(--s4); align-items: center; }
-    .avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-wash); color: var(--accent-deep); font: 500 1.0625rem/1 var(--font-display); letter-spacing: 0.02em; }
-    .person h4 { margin: 0; font: 600 1.0625rem/1.3 var(--font-body); }
-    .person .role { font-size: 0.875rem; color: var(--ink-muted); }
-    .person .uni { font-size: 0.9375rem; }
-    .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-    .skills li { font-size: 0.8125rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
-    .gh { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.9375rem; font-weight: 600; color: var(--accent-deep); text-decoration: none; align-self: flex-start; }
-    .gh:hover { text-decoration: underline; }
-    .gh svg { width: 18px; height: 18px; }
-
-    /* Work with us */
     .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); align-items: start; }
     .contact-grid h2 { font-size: clamp(2rem, 4vw, 3rem); }
     .contact-grid .lede { margin-top: var(--s4); color: var(--ink-muted); max-width: 44ch; }
@@ -178,8 +173,33 @@
     .ways li:last-child { border-bottom: 1px solid var(--line); }
     .ways h3 { font: 600 1.0625rem/1.35 var(--font-body); letter-spacing: 0; }
     .ways p { margin-top: 4px; color: var(--ink-muted); font-size: 0.9375rem; }
+    .ways a { color: var(--accent-deep); font-weight: 600; }
     .contact-grid .btn { margin-top: var(--s5); }
     @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; gap: var(--s6); } }
+
+    /* ---------- Team page ---------- */
+    .page-top { padding: clamp(40px, 6vw, 72px) 0 var(--s6); }
+    .back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 0.9375rem; color: var(--ink-muted); text-decoration: none; }
+    .back:hover { color: var(--ink); }
+    .back svg { width: 16px; height: 16px; }
+    .page-top h1 { margin-top: var(--s4); font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 400; letter-spacing: -0.03em; }
+    .page-top p { margin-top: var(--s3); color: var(--ink-muted); max-width: 56ch; }
+    .team-group + .team-group { margin-top: var(--s7); }
+    .team-group-head { margin-bottom: var(--s5); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+    .team-group-head h2 { font-size: 1.75rem; }
+    .team-group-head p { margin-top: 6px; color: var(--ink-muted); font-size: 0.9375rem; }
+    .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s4); }
+    .person { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
+    .person-top { display: flex; gap: var(--s4); align-items: center; }
+    .avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-wash); color: var(--accent-deep); font: 500 1.0625rem/1 var(--font-display); letter-spacing: 0.02em; }
+    .person h3 { font: 600 1.0625rem/1.3 var(--font-body); letter-spacing: 0; }
+    .person .role { font-size: 0.875rem; color: var(--ink-muted); }
+    .person .uni { font-size: 0.9375rem; }
+    .skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .skills li { font-size: 0.8125rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--ivory); color: var(--ink); }
+    .gh { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.9375rem; font-weight: 600; color: var(--accent-deep); text-decoration: none; align-self: flex-start; }
+    .gh:hover { text-decoration: underline; }
+    .gh svg { width: 18px; height: 18px; }
 
     /* Footer */
     .site-footer { background: var(--accent-darkest); color: var(--on-dark-muted); padding: var(--s7) 0 var(--s6); font-size: 0.9375rem; }
@@ -211,6 +231,7 @@
     label { display: grid; gap: 6px; font-size: 0.875rem; font-weight: 600; }
     label small { font-weight: 400; color: var(--ink-muted); }
     input, textarea, select { font: 400 1rem/1.4 var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid #8A8270; border-radius: var(--r-sm); padding: 11px 14px; width: 100%; transition: border-color .2s; }
+    textarea { min-height: 104px; resize: vertical; }
     input::placeholder, textarea::placeholder { color: #5A6480; }
     input:hover, textarea:hover, select:hover { border-color: var(--ink-muted); }
     input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
@@ -224,6 +245,7 @@
     .dash-head h1 { font-size: clamp(2rem, 4.5vw, 3.25rem); font-weight: 400; letter-spacing: -0.03em; }
     .dash-head p { margin-top: var(--s2); color: var(--ink-muted); }
     .dash-head .who { display: inline-block; margin-bottom: var(--s3); }
+    .dash-actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
     .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(20px, 3vw, 32px); }
     .panel + .panel { margin-top: var(--s5); }
     .panel h2 { font-size: 1.5rem; }
@@ -246,34 +268,100 @@
     .fill.ok { background: var(--ok); }
     .fill.over { background: var(--err); }
     .min-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); left: 80%; }
-    .meter-foot { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.8125rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .meter-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--s3); margin-top: 6px; font-size: 0.8125rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     .status { font-size: 0.9375rem; font-weight: 600; }
     .status.ok { color: var(--ok); } .status.warn { color: var(--warn); } .status.err { color: var(--err); }
+
+    /* Attendance calendar */
+    .cal { margin-top: var(--s5); display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s2); list-style: none; padding: 0; }
+    .cal li { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; background: var(--ivory); font-size: 0.8125rem; }
+    .cal b { display: block; font: 500 1.0625rem/1.2 var(--font-display); color: var(--ink); }
+    .cal span { color: var(--ink-muted); }
+    .cal .present { background: var(--ok-wash); border-color: #B9D6BE; }
+    .cal .present span { color: var(--ok); font-weight: 600; }
+    .cal .short { background: var(--warn-wash); border-color: #E4CB98; }
+    .cal .short span { color: var(--warn); font-weight: 600; }
+    .cal .absent { background: var(--err-wash); border-color: #E7BDB8; }
+    .cal .absent span { color: var(--err); font-weight: 600; }
+    .cal .today { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s3); font-size: 0.8125rem; color: var(--ink-muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 
     .log-form { margin-top: var(--s5); display: grid; grid-template-columns: 1fr 1fr 2fr auto; gap: var(--s3); align-items: end; }
     @media (max-width: 860px) { .log-form { grid-template-columns: 1fr 1fr; } .log-form .wide { grid-column: 1 / -1; } }
     .rate-form { margin-top: var(--s4); display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; }
     .rate-form label { width: 200px; }
+    .import-form { margin-top: var(--s4); display: grid; gap: var(--s3); }
+    .import-form .row-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
 
     .table-wrap { margin-top: var(--s5); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
     table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
     th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
     th { font-size: 0.8125rem; font-weight: 600; color: var(--ink-muted); background: var(--ivory); }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    td.note { white-space: normal; min-width: 180px; color: var(--ink-muted); }
+    td.note { white-space: normal; min-width: 200px; color: var(--ink-muted); }
     tr:last-child td { border-bottom: 0; }
     .del { background: none; border: 0; color: var(--err); font: 600 0.875rem var(--font-body); cursor: pointer; padding: 6px 4px; min-height: 28px; }
     .del:hover { text-decoration: underline; }
     .empty { padding: var(--s5); color: var(--ink-muted); text-align: center; }
+    .src { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-deep); font-weight: 600; }
+
+    /* ---------- RA daily check-in ---------- */
+    .today-card { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--s6); align-items: center; }
+    @media (max-width: 860px) { .today-card { grid-template-columns: 1fr; } }
+    .state { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--ivory); color: var(--ink-muted); border: 1px solid var(--line); }
+    .state i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .state.working { background: var(--ok-wash); color: var(--ok); border-color: #B9D6BE; }
+    .state.working i { animation: blink 1.6s ease-in-out infinite; }
+    .state.done { background: var(--accent-wash); color: var(--accent-deep); border-color: #CFCCEE; }
+    @keyframes blink { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .state.working i { animation: none; } }
+    .clock { margin-top: var(--s4); font: 400 clamp(3rem, 9vw, 4.75rem)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .clock-sub { margin-top: var(--s3); color: var(--ink-muted); font-size: 0.9375rem; }
+    .times { display: flex; flex-wrap: wrap; gap: var(--s5); margin-top: var(--s4); font-size: 0.9375rem; }
+    .times b { font-variant-numeric: tabular-nums; }
+    .ring-wrap { display: grid; justify-items: center; gap: var(--s4); }
+    .ring { width: 180px; height: 180px; }
+    .ring circle { fill: none; stroke-width: 12; }
+    .ring .bg { stroke: var(--accent-wash); }
+    .ring .fg { stroke: var(--accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .6s var(--ease-out); }
+    .ring .fg.ok { stroke: var(--ok); }
+    .ring text { font: 500 28px var(--font-display); fill: var(--ink); }
+    .ring .small { font: 400 12px var(--font-body); fill: var(--ink-muted); }
+    .day-form { margin-top: var(--s5); display: grid; gap: var(--s3); }
+    .day-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+    .report { margin-top: var(--s4); padding: var(--s4); border-radius: var(--r-md); background: var(--ivory); border: 1px dashed #A9A08B; font: 400 0.875rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+    .steps-mini { margin: var(--s4) 0 0; padding-left: 1.25em; color: var(--ink-muted); font-size: 0.9375rem; display: grid; gap: 4px; }
+    .edit-times { margin-top: var(--s4); display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--s3); align-items: end; }
+    @media (max-width: 560px) { .edit-times { grid-template-columns: 1fr 1fr; } }
   </style>
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></g></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></g></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></g></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/></g></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></g></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></g></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></g></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1.3-1.3-1.8-1-.8.8a3 3 0 0 1-1.7-1.7l.8-.8-1-1.8z" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></symbol>
+  </svg>
+
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="Sigmah Research Lab home">
+      <a class="brand" href="#top" data-go="home" aria-label="Sigmah Research Lab home">
         <span class="brand-mark" aria-hidden="true">Σ</span>
         <span class="brand-text"><b>Sigmah</b><span>Research Lab</span></span>
       </a>
@@ -283,33 +371,29 @@
       </button>
       <nav class="nav" id="site-nav" aria-label="Main">
         <div class="nav-links">
-          <a href="#research" data-public-link>Research</a>
-          <a href="#publications" data-public-link>Publications</a>
-          <a href="#team" data-public-link>Team</a>
-          <button type="button" data-info="notice">Notice</button>
-          <button type="button" data-info="blog">Blog</button>
-          <button type="button" data-info="news">News</button>
+          <a href="#research" data-go="home">Research</a>
+          <a href="#publications" data-go="home">Publications</a>
+          <button type="button" data-info="notice"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>Notice</button>
+          <button type="button" data-info="blog"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg>Blog</button>
+          <button type="button" data-info="news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg>News</button>
         </div>
         <span class="nav-sep" aria-hidden="true"></span>
-        <div class="nav-auth" id="nav-auth">
-          <button class="btn btn-sm btn-quiet" type="button" data-login-nav="member">Member Login</button>
-          <button class="btn btn-sm btn-accent" type="button" data-login-nav="admin">Admin Login</button>
-        </div>
+        <div class="nav-auth" id="nav-auth"></div>
       </nav>
     </div>
   </header>
 
-  <!-- ================= Public site ================= -->
   <main id="main">
-    <div id="public-view">
+    <!-- ================= Home ================= -->
+    <div id="home-view">
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="wrap">
           <div>
-            <h1 id="hero-title">Applied machine learning, <em>measured carefully.</em></h1>
+            <h1 id="hero-title" tabindex="-1">Applied machine learning, <em>measured carefully.</em></h1>
             <p class="lede">Sigmah Research Lab works on machine learning for health and imaging: risk models that report how sure they are, and segmentation models that find fine structures in medical and satellite images.</p>
             <div class="hero-actions">
               <a class="btn btn-accent" href="#publications">Read our work</a>
-              <a class="btn btn-line" href="#team">Meet the team</a>
+              <a class="btn btn-line" href="#join">Work with us</a>
             </div>
           </div>
 
@@ -383,114 +467,85 @@
         </div>
       </section>
 
-      <section class="section band-paper" id="team" aria-labelledby="team-title">
-        <div class="wrap">
-          <div class="section-head">
-            <h2 id="team-title">Team</h2>
-            <p>The people doing the lab’s research, and the volunteers of Team HAVEN who work alongside them.</p>
-          </div>
-
-          <div class="team-group" aria-labelledby="lab-title">
-            <div class="team-group-head">
-              <h3 id="lab-title">Lab members</h3>
-            </div>
-            <ul class="people">
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">AP</span>
-                  <div><h4>Anita Tasnim Proma</h4><p class="role">Research Assistant · Paid</p></div>
-                </div>
-              </li>
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">LA</span>
-                  <div><h4>Lubna Jahan Tasrin Ananna</h4><p class="role">Intern · Non-paid, active</p></div>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <div class="team-group" aria-labelledby="haven-title">
-            <div class="team-group-head">
-              <h3 id="haven-title">Team HAVEN</h3>
-              <span class="tag">Non-Paid Volunteer Members</span>
-            </div>
-            <ul class="people">
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">AV</span>
-                  <div><h4>Abdullah Al Bary Voban</h4><p class="role">Team Leader</p></div>
-                </div>
-                <p class="uni">Nanjing University of Information Science and Technology (NUIST), China</p>
-                <ul class="skills" aria-label="Skills">
-                  <li>Deep learning</li><li>Medical image segmentation</li><li>Remote sensing segmentation</li><li>NAS</li><li>Mamba</li><li>Transformers</li><li>Python</li><li>PyTorch</li>
-                </ul>
-                <a class="gh" href="https://github.com/abvoban" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></svg>abvoban</a>
-              </li>
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">SJ</span>
-                  <div><h4>Shahriar Hossain Joy</h4><p class="role">Volunteer member</p></div>
-                </div>
-                <p class="uni">University of Rajshahi</p>
-                <ul class="skills" aria-label="Skills">
-                  <li>Python</li><li>SQL</li><li>Machine learning</li><li>Deep learning</li><li>NLP</li><li>Streamlit</li><li>Web scraping</li>
-                </ul>
-                <a class="gh" href="https://github.com/muhammadshahriar36" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></svg>muhammadshahriar36</a>
-              </li>
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">NA</span>
-                  <div><h4>Niaz Uddin Abir</h4><p class="role">Volunteer member</p></div>
-                </div>
-                <p class="uni">Daffodil International University</p>
-                <ul class="skills" aria-label="Skills">
-                  <li>Web development</li><li>Machine learning</li><li>Deep learning</li>
-                </ul>
-                <a class="gh" href="https://github.com/niaz-abir" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></svg>niaz-abir</a>
-              </li>
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">UB</span>
-                  <div><h4>Upal Barua</h4><p class="role">Volunteer member</p></div>
-                </div>
-                <p class="uni">East Delta University</p>
-                <ul class="skills" aria-label="Skills">
-                  <li>Web development</li><li>Machine learning</li><li>Deep learning</li>
-                </ul>
-                <a class="gh" href="https://github.com/upalbarua" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></svg>upalbarua</a>
-              </li>
-              <li class="person">
-                <div class="person-top">
-                  <span class="avatar" aria-hidden="true">PG</span>
-                  <div><h4>Pitom Ghosh</h4><p class="role">Volunteer member</p></div>
-                </div>
-                <p class="uni">Shahjalal University of Science and Technology (SUST)</p>
-                <ul class="skills" aria-label="Skills">
-                  <li>C</li><li>C++</li><li>Java</li><li>Python</li><li>React</li><li>Node.js</li><li>SQL</li><li>MongoDB</li>
-                </ul>
-                <a class="gh" href="https://github.com/Pitom-094" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.6.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 22 12.2C22 6.6 17.5 2 12 2z"/></svg>Pitom-094</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="join" aria-labelledby="join-title">
+      <section class="section band-paper" id="join" aria-labelledby="join-title">
         <div class="wrap contact-grid">
           <div>
             <h2 id="join-title">Work with us</h2>
-            <p class="lede">The lab is open to research collaborations and to students who want to work on these questions. Follow our work on GitHub.</p>
-            <a class="btn btn-accent" href="https://github.com/sigmahlab" rel="noopener">Sigmah Lab on GitHub</a>
+            <p class="lede">The lab is open to research collaborations and to students who want to work on these questions. Email us with your idea, or follow our work on GitHub.</p>
+            <div class="contact-actions">
+              <a class="btn btn-accent" href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Email the lab</a>
+              <a class="btn btn-line" href="https://github.com/sigmahlab" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
+            </div>
+            <a class="contact-line" href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>sigmahresearchlab@outlook.com</a>
           </div>
           <ul class="ways">
             <li><h3>Research collaboration</h3><p>Researchers and groups with a problem, a dataset or a paper idea in our areas.</p></li>
-            <li><h3>Joining the lab</h3><p>Students and research assistants who want to work on machine learning for health and imaging.</p></li>
-            <li><h3>Team HAVEN</h3><p>Volunteers who contribute to the lab’s projects alongside their studies.</p></li>
+            <li><h3>Joining the lab</h3><p>Students who want to work on machine learning for health and imaging. <a href="#team" data-go="team">See who works here</a>.</p></li>
           </ul>
         </div>
       </section>
     </div>
+
+    <!-- ================= Team (own view, linked from footer and "Work with us") ================= -->
+    <section id="team-view" aria-labelledby="team-title" hidden>
+      <div class="wrap page-top">
+        <a class="back" href="#top" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to home</a>
+        <h1 id="team-title" tabindex="-1">Team members</h1>
+        <p>The people behind Sigmah’s research.</p>
+      </div>
+      <div class="wrap" style="padding-bottom: clamp(64px, 9vw, 112px)">
+        <div class="team-group" aria-labelledby="lab-title">
+          <div class="team-group-head"><h2 id="lab-title">Lab members</h2></div>
+          <ul class="people">
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">AP</span><div><h3>Anita Tasnim Proma</h3><p class="role">Research Assistant</p></div></div>
+            </li>
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">LA</span><div><h3>Lubna Jahan Tasrin Ananna</h3><p class="role">Research Intern</p></div></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="team-group" aria-labelledby="haven-title">
+          <div class="team-group-head">
+            <h2 id="haven-title">Team HAVEN</h2>
+            <p>A research team that works with the lab.</p>
+          </div>
+          <ul class="people">
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">AV</span><div><h3>Abdullah Al Bary Voban</h3><p class="role">Team Leader</p></div></div>
+              <p class="uni">Nanjing University of Information Science and Technology (NUIST), China</p>
+              <ul class="skills" aria-label="Skills"><li>Deep learning</li><li>Medical image segmentation</li><li>Remote sensing segmentation</li><li>NAS</li><li>Mamba</li><li>Transformers</li><li>Python</li><li>PyTorch</li></ul>
+              <a class="gh" href="https://github.com/abvoban" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>abvoban</a>
+            </li>
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">SJ</span><div><h3>Shahriar Hossain Joy</h3><p class="role">Member</p></div></div>
+              <p class="uni">University of Rajshahi</p>
+              <ul class="skills" aria-label="Skills"><li>Python</li><li>SQL</li><li>Machine learning</li><li>Deep learning</li><li>NLP</li><li>Streamlit</li><li>Web scraping</li></ul>
+              <a class="gh" href="https://github.com/muhammadshahriar36" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>muhammadshahriar36</a>
+            </li>
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">NA</span><div><h3>Niaz Uddin Abir</h3><p class="role">Member</p></div></div>
+              <p class="uni">Daffodil International University</p>
+              <ul class="skills" aria-label="Skills"><li>Web development</li><li>Machine learning</li><li>Deep learning</li></ul>
+              <a class="gh" href="https://github.com/niaz-abir" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>niaz-abir</a>
+            </li>
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">UB</span><div><h3>Upal Barua</h3><p class="role">Member</p></div></div>
+              <p class="uni">East Delta University</p>
+              <ul class="skills" aria-label="Skills"><li>Web development</li><li>Machine learning</li><li>Deep learning</li></ul>
+              <a class="gh" href="https://github.com/upalbarua" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>upalbarua</a>
+            </li>
+            <li class="person">
+              <div class="person-top"><span class="avatar" aria-hidden="true">PG</span><div><h3>Pitom Ghosh</h3><p class="role">Member</p></div></div>
+              <p class="uni">Shahjalal University of Science and Technology (SUST)</p>
+              <ul class="skills" aria-label="Skills"><li>C</li><li>C++</li><li>Java</li><li>Python</li><li>React</li><li>Node.js</li><li>SQL</li><li>MongoDB</li></ul>
+              <a class="gh" href="https://github.com/Pitom-094" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>Pitom-094</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
     <!-- ================= Member dashboard ================= -->
     <section class="dash" id="member-view" aria-labelledby="member-title" hidden>
@@ -501,11 +556,104 @@
             <h1 id="member-title" tabindex="-1">Welcome to the Sigmah member area.</h1>
             <p>Lab updates for members will appear here.</p>
           </div>
-          <button class="btn btn-line" type="button" data-logout>Logout</button>
+          <div class="dash-actions">
+            <button class="btn btn-quiet" type="button" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</button>
+            <button class="btn btn-line" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Logout</button>
+          </div>
         </div>
         <div class="panel">
           <h2>Member dashboard</h2>
           <p class="panel-sub">No member updates yet. Check the Notice board for announcements.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RA daily check-in (Anita) ================= -->
+    <section class="dash" id="ra-view" aria-labelledby="ra-view-title" hidden>
+      <div class="wrap">
+        <div class="dash-head">
+          <div>
+            <span class="tag who">Signed in as Research Assistant</span>
+            <h1 id="ra-view-title" tabindex="-1">Hello, Anita.</h1>
+            <p id="ra-today-line">Today</p>
+          </div>
+          <div class="dash-actions">
+            <button class="btn btn-quiet" type="button" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</button>
+            <button class="btn btn-line" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Logout</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="today-card">
+            <div>
+              <span class="state" id="ra-state"><i></i><span id="ra-state-text">Not checked in</span></span>
+              <div class="clock" id="ra-clock" aria-live="off">0:00:00</div>
+              <p class="clock-sub" id="ra-clock-sub">Check in when you start work. The timer runs until you check out.</p>
+              <div class="times">
+                <span>Check-in <b id="ra-in">—</b></span>
+                <span>Check-out <b id="ra-out">—</b></span>
+              </div>
+            </div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 180 180" role="img" aria-labelledby="ring-label">
+                <title id="ring-label">Progress toward today’s 5 hours</title>
+                <circle class="bg" cx="90" cy="90" r="76"/>
+                <circle class="fg" id="ra-ring" cx="90" cy="90" r="76" stroke-dasharray="477.5" stroke-dashoffset="477.5"/>
+                <text x="90" y="92" text-anchor="middle" id="ra-ring-text">0.0 h</text>
+                <text x="90" y="116" text-anchor="middle" class="small">of 5 h today</text>
+              </svg>
+              <button class="btn btn-ok btn-lg" type="button" id="ra-main-btn">Check in</button>
+            </div>
+          </div>
+
+          <form class="day-form" id="ra-day-form" novalidate hidden>
+            <label>What did you work on today?<textarea name="tasks" placeholder="e.g. Fixed Table 9 counts; rewrote Section 4.5.1; checked Tables 3–5 metrics"></textarea></label>
+            <div class="day-actions">
+              <button class="btn btn-accent" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Check out</button>
+              <span class="form-msg" id="ra-day-msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div id="ra-report-box" hidden>
+            <h2 style="margin-top: var(--s6)">Today’s report</h2>
+            <p class="panel-sub">Send this to the lab admin to record today’s attendance. It only takes a tap.</p>
+            <ol class="steps-mini">
+              <li>Tap <b>Send on WhatsApp</b> and choose the admin’s chat, or tap <b>Copy report</b> and paste it in any message.</li>
+              <li>The admin pastes it into the Admin Dashboard, which records your hours and attendance.</li>
+            </ol>
+            <div class="report" id="ra-report"></div>
+            <div class="day-actions" style="margin-top: var(--s4)">
+              <a class="btn btn-ok" id="ra-wa" href="#" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>Send on WhatsApp</a>
+              <button class="btn btn-quiet" type="button" id="ra-copy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Copy report</button>
+              <button class="btn btn-quiet" type="button" id="ra-edit-toggle" aria-expanded="false" aria-controls="ra-edit"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Fix times</button>
+              <span class="form-msg" id="ra-report-msg" role="status" aria-live="polite"></span>
+            </div>
+            <form class="edit-times" id="ra-edit" hidden>
+              <label>Check-in<input type="time" name="in" required></label>
+              <label>Check-out<input type="time" name="out" required></label>
+              <button class="btn btn-quiet" type="submit">Save times</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>This month</h2>
+          <p class="panel-sub" id="ra-month-sub">Your own record on this device.</p>
+          <div class="meters">
+            <div>
+              <div class="meter-top"><span>Hours this month</span><b id="ra-self-hours">0 / 100 h</b></div>
+              <div class="track" role="progressbar" aria-label="Your hours this month out of 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ra-self-bar">
+                <div class="fill" id="ra-self-fill"></div><span class="min-mark" title="80 h minimum"></span>
+              </div>
+              <div class="meter-foot"><span id="ra-self-days">0 days worked</span><span>Minimum 80 h · Maximum 100 h</span></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Day</th><th>Time</th><th class="num">Hours</th><th>Work</th></tr></thead>
+              <tbody id="ra-self-rows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -517,14 +665,30 @@
           <div>
             <span class="tag who">Signed in as admin</span>
             <h1 id="admin-title" tabindex="-1">Admin Dashboard</h1>
-            <p>Research assistant hours for the selected month.</p>
+            <p>Research assistant hours and attendance.</p>
           </div>
-          <button class="btn btn-line" type="button" data-logout>Admin Logout</button>
+          <div class="dash-actions">
+            <button class="btn btn-quiet" type="button" data-go="home"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</button>
+            <button class="btn btn-line" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>Admin Logout</button>
+          </div>
+        </div>
+
+        <div class="panel" aria-labelledby="imp-title">
+          <h2 id="imp-title">Add Anita’s daily report</h2>
+          <p class="panel-sub">Paste the report Anita sends after she checks out. You can paste several at once.</p>
+          <form class="import-form" id="import-form">
+            <label class="sr-only" for="import-text">Daily report</label>
+            <textarea id="import-text" placeholder="Paste the report here. It ends with a line starting #SIGMAH-RA"></textarea>
+            <div class="row-actions">
+              <button class="btn btn-accent" type="submit">Add to tracker</button>
+              <span class="form-msg" id="import-msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
         </div>
 
         <div class="panel" aria-labelledby="ra-title">
           <h2 id="ra-title">RA Work Tracker: Anita Tasnim Proma</h2>
-          <p class="panel-sub">Research Assistant. Logged hours are saved only in this browser.</p>
+          <p class="panel-sub">Research Assistant. Everything here is saved only in this browser.</p>
 
           <dl class="rules">
             <div><dt>Work days</dt><dd>Sun–Wed</dd></div>
@@ -548,20 +712,28 @@
             <div>
               <div class="meter-top"><span>Hours this month</span><b id="ra-hours">0 / 100 h</b></div>
               <div class="track" role="progressbar" aria-label="Hours this month out of 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ra-hours-bar">
-                <div class="fill" id="ra-hours-fill"></div>
-                <span class="min-mark" title="80 h minimum"></span>
+                <div class="fill" id="ra-hours-fill"></div><span class="min-mark" title="80 h minimum"></span>
               </div>
               <div class="meter-foot"><span>0 h</span><span>Minimum 80 h</span><span>Maximum 100 h</span></div>
             </div>
             <div>
               <div class="meter-top"><span>Toward the 80 h minimum</span><b id="ra-min">0%</b></div>
-              <div class="track" role="progressbar" aria-label="Progress toward the 80 hour minimum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ra-min-bar">
-                <div class="fill" id="ra-min-fill"></div>
-              </div>
+              <div class="track" role="progressbar" aria-label="Progress toward the 80 hour minimum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ra-min-bar"><div class="fill" id="ra-min-fill"></div></div>
               <div class="meter-foot"><span id="ra-days">0 work days logged</span><span id="ra-pay">Pay: set the rate to calculate</span></div>
             </div>
           </div>
 
+          <h3 style="margin-top: var(--s6); font-size: 1.25rem">Attendance</h3>
+          <p class="panel-sub" id="att-summary">Scheduled days this month.</p>
+          <ul class="cal" id="att-cal"></ul>
+          <div class="legend">
+            <span><i style="background:var(--ok-wash);border:1px solid #B9D6BE"></i>Present, 5 h</span>
+            <span><i style="background:var(--warn-wash);border:1px solid #E4CB98"></i>Present, under 5 h</span>
+            <span><i style="background:var(--err-wash);border:1px solid #E7BDB8"></i>Absent</span>
+            <span><i style="background:var(--ivory);border:1px solid var(--line)"></i>Upcoming</span>
+          </div>
+
+          <h3 style="margin-top: var(--s6); font-size: 1.25rem">Add hours by hand</h3>
           <form class="log-form" id="log-form" novalidate>
             <label>Date<input name="date" type="date" required></label>
             <label>Hours<input name="hours" type="number" min="0.5" max="5" step="0.5" required placeholder="5"></label>
@@ -572,13 +744,13 @@
 
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Date</th><th>Day</th><th class="num">Hours</th><th>Note</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th>Date</th><th>Day</th><th>Time</th><th class="num">Hours</th><th>Work</th><th>Source</th><th><span class="sr-only">Actions</span></th></tr></thead>
               <tbody id="log-rows"></tbody>
             </table>
           </div>
         </div>
 
-        <p class="notice">This login runs in the browser only. It keeps casual visitors out of these views, but it is not secure: anyone who reads the page code can get in. The tracker stores its data only in this browser, so nothing logged here is published.</p>
+        <p class="notice">This login runs in the browser only. It keeps casual visitors out of these views, but it is not secure: anyone who reads the page code can get in. All tracker data, including the rate, is saved only in this browser and is never published.</p>
       </div>
     </section>
   </main>
@@ -593,26 +765,26 @@
         <div>
           <h2>This site</h2>
           <ul>
-            <li><a href="#research" data-public-link>Research</a></li>
-            <li><a href="#publications" data-public-link>Publications</a></li>
-            <li><a href="#team" data-public-link>Team</a></li>
+            <li><a href="#research" data-go="home">Research</a></li>
+            <li><a href="#publications" data-go="home">Publications</a></li>
+            <li><a href="#team" data-go="team">Team members</a></li>
           </ul>
         </div>
         <div>
-          <h2>Elsewhere</h2>
+          <h2>Contact</h2>
           <ul>
-            <li><a href="https://github.com/sigmahlab" rel="noopener">GitHub</a></li>
+            <li><a href="mailto:sigmahresearchlab@outlook.com?subject=Sigmah%20Research%20Lab"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>sigmahresearchlab@outlook.com</a></li>
+            <li><a href="https://github.com/sigmahlab" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-gh"/></svg>github.com/sigmahlab</a></li>
           </ul>
         </div>
       </div>
       <div class="foot-base">
         <span>© 2026 Sigmah Research Lab. All rights reserved.</span>
-        <a href="#top" data-public-link>Back to top</a>
+        <a href="#top" data-go="home">Back to top</a>
       </div>
     </div>
   </footer>
 
-  <!-- Info popups: Notice / Blog / News -->
   <dialog id="info-dialog" aria-labelledby="info-title">
     <div class="dlg">
       <span class="dlg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span>
@@ -622,11 +794,10 @@
     </div>
   </dialog>
 
-  <!-- Login -->
   <dialog id="login-dialog" aria-labelledby="login-title">
     <form class="dlg" id="login-form" novalidate>
       <h2 id="login-title">Member Login</h2>
-      <p id="login-help">Enter the lab member passcode.</p>
+      <p id="login-help">Enter your passcode.</p>
       <label>Passcode<input name="passcode" type="password" autocomplete="current-password" required></label>
       <p class="form-msg" id="login-msg" role="status" aria-live="polite"></p>
       <div class="dlg-actions">
@@ -636,12 +807,26 @@
     </form>
   </dialog>
 
-  <style>.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }</style>
-
   <script>
-    // ---------- Mobile menu ----------
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+      del(k) { try { localStorage.removeItem(k); } catch {} },
+    };
+    const pad = (n) => String(n).padStart(2, '0');
+    const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const dayOf = (iso) => new Date(iso + 'T00:00:00').getDay();
+    const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const fmtH = (h) => (Math.round(h * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const minsBetween = (a, b) => { const [ah, am] = a.split(':').map(Number); const [bh, bm] = b.split(':').map(Number); return (bh * 60 + bm) - (ah * 60 + am); };
+    const RULES = { min: 80, max: 100, perDay: 5, days: [0, 1, 2, 3] };
+
+    // ---------- Menu ----------
     const menuBtn = document.querySelector('.menu-btn');
-    const nav = document.getElementById('site-nav');
+    const nav = $('site-nav');
     function setMenu(open) {
       nav.classList.toggle('open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
@@ -651,229 +836,361 @@
     nav.addEventListener('click', (e) => { if (e.target.closest('a, button')) setMenu(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
-    // ---------- Storage (wrapped: private windows can block it) ----------
-    const store = {
-      get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-      set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
-      del(k) { try { localStorage.removeItem(k); } catch {} },
-    };
-
     // ---------- Dialogs ----------
-    document.querySelectorAll('dialog').forEach((d) => {
-      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-    });
-
-    const INFO = {
-      notice: ['Notice', 'No new notices at this time.'],
-      blog: ['Blog', 'Blog coming soon.'],
-      news: ['News', 'No news yet. Check back soon.'],
-    };
-    const infoDlg = document.getElementById('info-dialog');
+    document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+    const INFO = { notice: ['Notice', 'No new notices at this time.'], blog: ['Blog', 'Blog coming soon.'], news: ['News', 'No news yet. Check back soon.'] };
     document.querySelectorAll('[data-info]').forEach((b) => b.addEventListener('click', () => {
-      const [title, body] = INFO[b.dataset.info];
-      document.getElementById('info-title').textContent = title;
-      document.getElementById('info-body').textContent = body;
-      infoDlg.showModal();
+      const [t, body] = INFO[b.dataset.info];
+      $('info-title').textContent = t; $('info-body').textContent = body;
+      $('info-dialog').showModal();
     }));
 
-    // ---------- Login (client-side only; NOT real security) ----------
-    // Passcodes are stored as SHA-256 hashes so they don't appear in the page source as plain text.
+    // ---------- Views & login (client-side only; NOT real security) ----------
     const HASH = {
       member: '357e4566abcd217c2c566647e46d93010cae9689d5de55c82f6cfd00877c0482',
+      ra: '269b969057f258bd427872479f478c069ef4b9f74ccc6d12ce0dcd66582c6b48',
       admin: 'b4af0a638c80e721efb4f2c0d9d52b0132435be7794b0145f3ee53dbd0ddeca9',
     };
-    const SESSION_KEY = 'sigmah.session';
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const SESSION = 'sigmah.session';
+    let browsing = false; // signed-in user chose "View site"
+    async function sha256(t) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+      return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
     }
 
-    const loginDlg = document.getElementById('login-dialog');
-    const loginForm = document.getElementById('login-form');
-    const loginMsg = document.getElementById('login-msg');
-    let loginRole = 'member';
-    function openLogin(role) {
-      loginRole = role;
-      document.getElementById('login-title').textContent = loginRole === 'admin' ? 'Admin Login' : 'Member Login';
-      document.getElementById('login-help').textContent = loginRole === 'admin' ? 'Enter the admin passcode.' : 'Enter the lab member passcode.';
-      loginForm.reset();
-      loginMsg.textContent = ''; loginMsg.className = 'form-msg';
+    const VIEWS = ['home-view', 'team-view', 'member-view', 'ra-view', 'admin-view'];
+    function currentView() {
+      const role = store.get(SESSION);
+      if (role && !browsing) return role === 'admin' ? 'admin-view' : role === 'ra' ? 'ra-view' : 'member-view';
+      return location.hash === '#team' ? 'team-view' : 'home-view';
+    }
+    function render(focus) {
+      const view = currentView();
+      VIEWS.forEach((v) => { $(v).hidden = v !== view; });
+      const role = store.get(SESSION);
+      $('nav-auth').innerHTML = role
+        ? `${browsing ? '<button class="btn btn-sm btn-accent" type="button" data-dash><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>My dashboard</button>' : ''}<button class="btn btn-sm btn-quiet" type="button" data-logout><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>${role === 'admin' ? 'Admin Logout' : 'Logout'}</button>`
+        : '<button class="btn btn-sm btn-quiet" type="button" data-login="member"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Member Login</button><button class="btn btn-sm btn-accent" type="button" data-login="admin"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Admin Login</button>';
+      if (view === 'admin-view') renderTracker();
+      if (view === 'ra-view') renderRA();
+      if (focus) {
+        const t = { 'home-view': 'hero-title', 'team-view': 'team-title', 'member-view': 'member-title', 'ra-view': 'ra-view-title', 'admin-view': 'admin-title' }[view];
+        if (view !== 'home-view' || focus === 'top') { window.scrollTo(0, 0); $(t).focus({ preventScroll: true }); }
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const go = e.target.closest('[data-go]');
+      if (go) {
+        const target = go.dataset.go;
+        if (store.get(SESSION)) browsing = true;
+        if (target === 'team') { e.preventDefault(); history.pushState(null, '', '#team'); render(true); return; }
+        // home: let the anchor scroll after the home view is visible
+        const wasHidden = $('home-view').hidden;
+        if (location.hash === '#team' || wasHidden) {
+          const href = go.getAttribute('href') || '#top';
+          e.preventDefault();
+          history.pushState(null, '', href === '#top' ? location.pathname : href);
+          render(false);
+          const el = document.querySelector(href);
+          (el || document.body).scrollIntoView();
+        }
+        return;
+      }
+      if (e.target.closest('[data-dash]')) { browsing = false; render(true); return; }
+      if (e.target.closest('[data-logout]')) { store.del(SESSION); browsing = false; history.replaceState(null, '', location.pathname); render('top'); return; }
+      const li = e.target.closest('[data-login]');
+      if (li) openLogin(li.dataset.login);
+    });
+    window.addEventListener('popstate', () => render(false));
+
+    const loginForm = $('login-form'), loginMsg = $('login-msg');
+    let loginKind = 'member';
+    function openLogin(kind) {
+      loginKind = kind;
+      $('login-title').textContent = kind === 'admin' ? 'Admin Login' : 'Member Login';
+      $('login-help').textContent = kind === 'admin' ? 'Enter the admin passcode.' : 'Enter your member passcode.';
+      loginForm.reset(); loginMsg.textContent = ''; loginMsg.className = 'form-msg';
       loginForm.elements.passcode.removeAttribute('aria-invalid');
-      loginDlg.showModal();
-      loginForm.elements.passcode.focus();
+      $('login-dialog').showModal(); loginForm.elements.passcode.focus();
     }
-
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const field = loginForm.elements.passcode;
-      loginMsg.className = 'form-msg';
-      if (!field.value) {
-        loginMsg.textContent = 'Enter the passcode.'; loginMsg.classList.add('err');
-        field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', 'login-msg'); field.focus();
-        return;
-      }
-      if (!window.crypto || !crypto.subtle) {
-        loginMsg.textContent = 'Login needs a secure (https) connection.'; loginMsg.classList.add('err');
-        return;
-      }
-      const ok = (await sha256(field.value)) === HASH[loginRole];
-      if (!ok) {
-        loginMsg.textContent = 'That passcode isn’t right. Try again.'; loginMsg.classList.add('err');
-        field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', 'login-msg'); field.select();
-        return;
-      }
-      store.set(SESSION_KEY, loginRole);
-      loginDlg.close();
-      render(true);
+      const f = loginForm.elements.passcode;
+      const bad = (msg) => { loginMsg.textContent = msg; loginMsg.className = 'form-msg err'; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'login-msg'); f.select(); };
+      if (!f.value) return bad('Enter the passcode.');
+      if (!window.crypto || !crypto.subtle) return bad('Login needs a secure (https) connection.');
+      const h = await sha256(f.value);
+      const role = loginKind === 'admin' ? (h === HASH.admin ? 'admin' : null) : (h === HASH.member ? 'member' : h === HASH.ra ? 'ra' : null);
+      if (!role) return bad('That passcode isn’t right. Try again.');
+      store.set(SESSION, role); browsing = false;
+      $('login-dialog').close(); render(true);
     });
 
-    document.querySelectorAll('[data-logout]').forEach((b) => b.addEventListener('click', () => {
-      store.del(SESSION_KEY);
-      render(true);
-      window.scrollTo(0, 0);
-    }));
+    // ---------- RA: daily check-in / check-out (Anita's device) ----------
+    const SELF = 'sigmah.ra.self.days'; // { 'YYYY-MM-DD': { in:'HH:MM', out:'HH:MM'|null, tasks:'' } }
+    const loadSelf = () => { try { return JSON.parse(store.get(SELF) || '{}'); } catch { return {}; } };
+    const saveSelf = (d) => store.set(SELF, JSON.stringify(d));
+    let tick = null;
 
-    // Links back to public sections log the visitor out of the dashboard view first
-    document.querySelectorAll('[data-public-link]').forEach((a) => a.addEventListener('click', () => {
-      if (store.get(SESSION_KEY)) { document.getElementById('public-view').hidden = false; document.getElementById('member-view').hidden = true; document.getElementById('admin-view').hidden = true; }
-    }));
+    function dayHours(rec) {
+      if (!rec || !rec.in) return 0;
+      const end = rec.out || hhmm(new Date());
+      return Math.max(0, minsBetween(rec.in, end)) / 60;
+    }
+    function reportText(date, rec) {
+      const hours = Math.min(RULES.perDay, dayHours(rec));
+      const tasks = (rec.tasks || '').replace(/\s+/g, ' ').trim();
+      return [
+        'Sigmah RA daily report — Anita Tasnim Proma',
+        `Date: ${date} (${DAY[dayOf(date)]})`,
+        `Check-in: ${rec.in}   Check-out: ${rec.out}`,
+        `Hours: ${fmtH(hours)}`,
+        `Work: ${tasks}`,
+        `#SIGMAH-RA ${date} ${rec.in} ${rec.out} ${fmtH(hours)} | ${tasks}`,
+      ].join('\n');
+    }
 
-    const authBox = document.getElementById('nav-auth');
-    function render(moveFocus) {
-      const role = store.get(SESSION_KEY);
-      document.getElementById('public-view').hidden = !!role;
-      document.getElementById('member-view').hidden = role !== 'member';
-      document.getElementById('admin-view').hidden = role !== 'admin';
-      authBox.innerHTML = role
-        ? `<button class="btn btn-sm btn-quiet" type="button" data-logout-nav>${role === 'admin' ? 'Admin Logout' : 'Logout'}</button>`
-        : `<button class="btn btn-sm btn-quiet" type="button" data-login-nav="member">Member Login</button><button class="btn btn-sm btn-accent" type="button" data-login-nav="admin">Admin Login</button>`;
-      if (role === 'admin') renderTracker();
-      if (moveFocus) {
-        window.scrollTo(0, 0);
-        const target = role === 'admin' ? 'admin-title' : role === 'member' ? 'member-title' : 'hero-title';
-        const el = document.getElementById(target);
-        el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true });
+    function renderRA() {
+      const now = new Date(), today = isoDate(now), all = loadSelf(), rec = all[today];
+      const sched = RULES.days.includes(now.getDay());
+      $('ra-today-line').textContent = `${DAY[now.getDay()]}, ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · ${sched ? 'Scheduled work day (5 h)' : 'Not a scheduled work day'}`;
+
+      const state = !rec ? 'idle' : rec.out ? 'done' : 'working';
+      const st = $('ra-state');
+      st.className = 'state' + (state === 'working' ? ' working' : state === 'done' ? ' done' : '');
+      $('ra-state-text').textContent = state === 'idle' ? 'Not checked in' : state === 'working' ? 'Working now' : 'Checked out';
+      $('ra-in').textContent = rec?.in || '—';
+      $('ra-out').textContent = rec?.out || '—';
+
+      const mainBtn = $('ra-main-btn');
+      mainBtn.hidden = state === 'done';
+      mainBtn.innerHTML = state === 'working'
+        ? '<svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Finish day'
+        : '<svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Check in';
+      mainBtn.className = 'btn btn-lg ' + (state === 'working' ? 'btn-accent' : 'btn-ok');
+      $('ra-day-form').hidden = state !== 'working';
+      $('ra-report-box').hidden = state !== 'done';
+
+      updateClock();
+      clearInterval(tick);
+      if (state === 'working') tick = setInterval(updateClock, 1000);
+
+      if (state === 'done') {
+        const text = reportText(today, rec);
+        $('ra-report').textContent = text;
+        $('ra-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+        $('ra-edit').elements.in.value = rec.in; $('ra-edit').elements.out.value = rec.out;
+      }
+      renderSelfMonth();
+    }
+    function updateClock() {
+      const now = new Date(), rec = loadSelf()[isoDate(now)];
+      let secs = 0;
+      if (rec?.in) {
+        const [h, m] = rec.in.split(':').map(Number);
+        const start = new Date(now); start.setHours(h, m, 0, 0);
+        const end = rec.out ? (() => { const [oh, om] = rec.out.split(':').map(Number); const e = new Date(now); e.setHours(oh, om, 0, 0); return e; })() : now;
+        secs = Math.max(0, Math.floor((end - start) / 1000));
+      }
+      $('ra-clock').textContent = `${Math.floor(secs / 3600)}:${pad(Math.floor(secs / 60) % 60)}:${pad(secs % 60)}`;
+      const hrs = secs / 3600, frac = Math.min(1, hrs / RULES.perDay);
+      const ring = $('ra-ring');
+      ring.style.strokeDashoffset = String(477.5 * (1 - frac));
+      ring.classList.toggle('ok', frac >= 1);
+      $('ra-ring-text').textContent = `${fmtH(Math.min(hrs, 99))} h`;
+      $('ra-clock-sub').textContent = !rec ? 'Check in when you start work. The timer runs until you check out.'
+        : rec.out ? 'Done for today. Send the report below to the admin.'
+        : frac >= 1 ? 'You’ve reached today’s 5 hours. Write what you did and check out.'
+        : `${fmtH(RULES.perDay - hrs)} h left to reach today’s 5 hours.`;
+    }
+    $('ra-main-btn').addEventListener('click', () => {
+      const now = new Date(), today = isoDate(now), all = loadSelf();
+      if (!all[today]) {
+        all[today] = { in: hhmm(now), out: null, tasks: '' };
+        if (!saveSelf(all)) { alert('This browser blocked saving. Use a normal (not private) window.'); return; }
+        renderRA();
+      } else {
+        $('ra-day-form').elements.tasks.focus();
+      }
+    });
+    $('ra-day-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = e.target.elements.tasks, msg = $('ra-day-msg');
+      if (!t.value.trim()) { msg.textContent = 'Write a line about what you worked on first.'; msg.className = 'form-msg err'; t.setAttribute('aria-invalid', 'true'); t.setAttribute('aria-describedby', 'ra-day-msg'); t.focus(); return; }
+      const now = new Date(), today = isoDate(now), all = loadSelf();
+      all[today] = { ...all[today], out: hhmm(now), tasks: t.value.trim() };
+      saveSelf(all); t.value = ''; msg.textContent = ''; t.removeAttribute('aria-invalid');
+      renderRA();
+      $('ra-wa').focus();
+    });
+    $('ra-copy').addEventListener('click', async () => {
+      const msg = $('ra-report-msg');
+      try { await navigator.clipboard.writeText($('ra-report').textContent); msg.textContent = 'Copied. Paste it in a message to the admin.'; msg.className = 'form-msg ok'; }
+      catch { const r = document.createRange(); r.selectNodeContents($('ra-report')); getSelection().removeAllRanges(); getSelection().addRange(r); msg.textContent = 'Selected. Press Ctrl+C (or Copy) to copy it.'; msg.className = 'form-msg'; }
+    });
+    $('ra-edit-toggle').addEventListener('click', (e) => {
+      const f = $('ra-edit'); f.hidden = !f.hidden; e.currentTarget.setAttribute('aria-expanded', String(!f.hidden));
+    });
+    $('ra-edit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target, msg = $('ra-report-msg');
+      if (!f.elements.in.value || !f.elements.out.value || minsBetween(f.elements.in.value, f.elements.out.value) <= 0) { msg.textContent = 'Check-out must be after check-in.'; msg.className = 'form-msg err'; return; }
+      const today = isoDate(new Date()), all = loadSelf();
+      all[today] = { ...all[today], in: f.elements.in.value, out: f.elements.out.value };
+      saveSelf(all); f.hidden = true; $('ra-edit-toggle').setAttribute('aria-expanded', 'false');
+      renderRA(); msg.textContent = 'Times updated. Send the new report.'; msg.className = 'form-msg ok';
+    });
+    function renderSelfMonth() {
+      const month = isoDate(new Date()).slice(0, 7), all = loadSelf();
+      const days = Object.keys(all).filter((d) => d.startsWith(month)).sort();
+      const total = days.reduce((s, d) => s + Math.min(RULES.perDay, dayHours(all[d])), 0);
+      $('ra-self-hours').textContent = `${fmtH(total)} / ${RULES.max} h`;
+      $('ra-self-fill').style.width = Math.min(100, total / RULES.max * 100) + '%';
+      $('ra-self-fill').className = 'fill' + (total >= RULES.min ? ' ok' : '');
+      $('ra-self-bar').setAttribute('aria-valuenow', String(Math.round(Math.min(total, RULES.max))));
+      $('ra-self-days').textContent = `${days.length} day${days.length === 1 ? '' : 's'} worked`;
+      const rows = $('ra-self-rows'); rows.innerHTML = '';
+      if (!days.length) { rows.innerHTML = '<tr><td colspan="5" class="empty">Nothing yet this month. Check in to start.</td></tr>'; return; }
+      for (const d of days.reverse()) {
+        const r = all[d], tr = document.createElement('tr');
+        tr.innerHTML = '<td></td><td></td><td></td><td class="num"></td><td class="note"></td>';
+        tr.children[0].textContent = d; tr.children[1].textContent = DAY[dayOf(d)];
+        tr.children[2].textContent = `${r.in} – ${r.out || 'now'}`;
+        tr.children[3].textContent = fmtH(Math.min(RULES.perDay, dayHours(r)));
+        tr.children[4].textContent = r.tasks || '—';
+        rows.appendChild(tr);
       }
     }
-    authBox.addEventListener('click', (e) => {
-      const lo = e.target.closest('[data-logout-nav]');
-      if (lo) { store.del(SESSION_KEY); render(true); return; }
-      const li = e.target.closest('[data-login-nav]');
-      if (li) openLogin(li.dataset.loginNav);
-    });
 
-    // ---------- RA Work Tracker ----------
-    const RA = { key: 'sigmah.ra.anita.logs', rateKey: 'sigmah.ra.anita.rate', min: 80, max: 100, perDay: 5, days: [0, 1, 2, 3] };
-    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const monthInput = document.getElementById('ra-month');
-    const logForm = document.getElementById('log-form');
-    const logMsg = document.getElementById('log-msg');
-    const rateForm = document.getElementById('rate-form');
-    const rateMsg = document.getElementById('rate-msg');
-
-    const pad = (n) => String(n).padStart(2, '0');
-    const now = new Date();
-    monthInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-    logForm.elements.date.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-
-    function loadLogs() { try { return JSON.parse(store.get(RA.key) || '[]'); } catch { return []; } }
-    function saveLogs(logs) { return store.set(RA.key, JSON.stringify(logs)); }
-    const dayOf = (iso) => new Date(iso + 'T00:00:00').getDay();
-    const fmtH = (h) => (Math.round(h * 10) / 10).toLocaleString('en-US');
+    // ---------- Admin: tracker, import, attendance ----------
+    const LOGS = 'sigmah.ra.anita.logs', RATE = 'sigmah.ra.anita.rate';
+    const loadLogs = () => { try { return JSON.parse(store.get(LOGS) || '[]'); } catch { return []; } };
+    const saveLogs = (l) => store.set(LOGS, JSON.stringify(l));
+    const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const monthInput = $('ra-month'), logForm = $('log-form'), logMsg = $('log-msg');
+    const now0 = new Date();
+    monthInput.value = isoDate(now0).slice(0, 7);
+    logForm.elements.date.value = isoDate(now0);
 
     function renderTracker() {
       const month = monthInput.value;
       const logs = loadLogs().filter((l) => l.date.startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
-      const total = logs.reduce((s, l) => s + l.hours, 0);
-      const rate = Number(store.get(RA.rateKey)) || 0;
-      rateForm.elements.rate.value = rate || '';
+      const byDate = {};
+      logs.forEach((l) => { byDate[l.date] = (byDate[l.date] || 0) + l.hours; });
+      const total = Object.values(byDate).reduce((s, h) => s + Math.min(RULES.perDay, h), 0);
+      const rate = Number(store.get(RATE)) || 0;
+      $('rate-form').elements.rate.value = rate || '';
 
-      document.getElementById('ra-hours').textContent = `${fmtH(total)} / ${RA.max} h`;
-      const hoursPct = Math.min(100, (total / RA.max) * 100);
-      const hf = document.getElementById('ra-hours-fill');
-      hf.style.width = hoursPct + '%';
-      hf.className = 'fill' + (total > RA.max ? ' over' : total >= RA.min ? ' ok' : '');
-      document.getElementById('ra-hours-bar').setAttribute('aria-valuenow', String(Math.round(Math.min(total, RA.max))));
+      $('ra-hours').textContent = `${fmtH(total)} / ${RULES.max} h`;
+      const hf = $('ra-hours-fill');
+      hf.style.width = Math.min(100, total / RULES.max * 100) + '%';
+      hf.className = 'fill' + (total > RULES.max ? ' over' : total >= RULES.min ? ' ok' : '');
+      $('ra-hours-bar').setAttribute('aria-valuenow', String(Math.round(Math.min(total, RULES.max))));
+      const minPct = Math.min(100, total / RULES.min * 100);
+      $('ra-min').textContent = Math.round(minPct) + '%';
+      $('ra-min-fill').style.width = minPct + '%';
+      $('ra-min-fill').className = 'fill' + (minPct >= 100 ? ' ok' : '');
+      $('ra-min-bar').setAttribute('aria-valuenow', String(Math.round(minPct)));
+      const nDays = Object.keys(byDate).length;
+      $('ra-days').textContent = `${nDays} work day${nDays === 1 ? '' : 's'} logged`;
+      const billable = Math.min(total, RULES.max);
+      $('ra-pay').textContent = rate ? `Pay: ${(billable * rate).toLocaleString('en-US')} BDT (${fmtH(billable)} h × ${rate.toLocaleString('en-US')})` : 'Pay: set the rate to calculate';
+      const st = $('ra-status');
+      if (total > RULES.max) { st.textContent = `${fmtH(total - RULES.max)} h over the maximum`; st.className = 'status err'; }
+      else if (total >= RULES.min) { st.textContent = 'Minimum reached'; st.className = 'status ok'; }
+      else { st.textContent = `${fmtH(RULES.min - total)} h to reach the minimum`; st.className = 'status warn'; }
 
-      const minPct = Math.min(100, (total / RA.min) * 100);
-      document.getElementById('ra-min').textContent = Math.round(minPct) + '%';
-      const mf = document.getElementById('ra-min-fill');
-      mf.style.width = minPct + '%';
-      mf.className = 'fill' + (minPct >= 100 ? ' ok' : '');
-      document.getElementById('ra-min-bar').setAttribute('aria-valuenow', String(Math.round(minPct)));
-
-      const days = new Set(logs.map((l) => l.date)).size;
-      document.getElementById('ra-days').textContent = `${days} work day${days === 1 ? '' : 's'} logged`;
-      const billable = Math.min(total, RA.max);
-      document.getElementById('ra-pay').textContent = rate
-        ? `Pay: ${(billable * rate).toLocaleString('en-US')} BDT (${fmtH(billable)} h × ${rate.toLocaleString('en-US')})`
-        : 'Pay: set the rate to calculate';
-
-      const status = document.getElementById('ra-status');
-      if (total > RA.max) { status.textContent = `${fmtH(total - RA.max)} h over the 100 h maximum`; status.className = 'status err'; }
-      else if (total >= RA.min) { status.textContent = 'Minimum reached'; status.className = 'status ok'; }
-      else { status.textContent = `${fmtH(RA.min - total)} h to reach the minimum`; status.className = 'status warn'; }
-
-      const rows = document.getElementById('log-rows');
-      rows.innerHTML = '';
-      if (!logs.length) {
-        rows.innerHTML = '<tr><td colspan="5" class="empty">No hours logged for this month yet.</td></tr>';
-        return;
+      // Attendance calendar: every scheduled day (Sun–Wed) in the month
+      const [y, m] = month.split('-').map(Number);
+      const today = isoDate(new Date());
+      const cal = $('att-cal'); cal.innerHTML = '';
+      let present = 0, absent = 0, due = 0;
+      for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+        const iso = `${y}-${pad(m)}-${pad(d)}`, dow = dayOf(iso), h = byDate[iso] || 0;
+        const scheduled = RULES.days.includes(dow);
+        if (!scheduled && !h) continue;
+        let cls, label;
+        if (h >= RULES.perDay) { cls = 'present'; label = `${fmtH(h)} h`; }
+        else if (h > 0) { cls = 'short'; label = `${fmtH(h)} h`; }
+        else if (iso < today) { cls = 'absent'; label = 'Absent'; }
+        else { cls = ''; label = iso === today ? 'Today' : 'Upcoming'; }
+        if (scheduled && iso <= today) { due++; if (h > 0) present++; else if (iso < today) absent++; }
+        const li = document.createElement('li');
+        li.className = cls + (iso === today ? ' today' : '');
+        li.innerHTML = `<b>${DAY[dow].slice(0, 3)} ${d}</b><span>${label}${scheduled ? '' : ' (extra day)'}</span>`;
+        cal.appendChild(li);
       }
+      $('att-summary').textContent = due ? `Present on ${present} of ${due} scheduled days so far${absent ? `, absent on ${absent}` : ''}.` : 'No scheduled days have passed yet this month.';
+
+      const rows = $('log-rows'); rows.innerHTML = '';
+      if (!logs.length) { rows.innerHTML = '<tr><td colspan="7" class="empty">No hours logged for this month yet.</td></tr>'; return; }
       for (const l of logs) {
         const tr = document.createElement('tr');
-        const off = !RA.days.includes(dayOf(l.date));
-        tr.innerHTML = `<td></td><td></td><td class="num"></td><td class="note"></td><td><button class="del" type="button">Delete</button></td>`;
+        const off = !RULES.days.includes(dayOf(l.date));
+        tr.innerHTML = '<td></td><td></td><td></td><td class="num"></td><td class="note"></td><td><span class="src"></span></td><td><button class="del" type="button">Delete</button></td>';
         tr.children[0].textContent = l.date;
-        tr.children[1].textContent = DAY_NAMES[dayOf(l.date)] + (off ? ' (off day)' : '');
-        tr.children[2].textContent = fmtH(l.hours);
-        tr.children[3].textContent = l.note || '—';
-        tr.querySelector('.del').setAttribute('aria-label', `Delete entry for ${l.date}`);
-        tr.querySelector('.del').addEventListener('click', () => {
-          saveLogs(loadLogs().filter((x) => x.id !== l.id));
-          renderTracker();
-          logMsg.textContent = `Deleted the entry for ${l.date}.`; logMsg.className = 'form-msg';
-        });
+        tr.children[1].textContent = DAY[dayOf(l.date)] + (off ? ' (off day)' : '');
+        tr.children[2].textContent = l.in && l.out ? `${l.in} – ${l.out}` : '—';
+        tr.children[3].textContent = fmtH(l.hours);
+        tr.children[4].textContent = l.note || '—';
+        tr.querySelector('.src').textContent = l.source === 'report' ? 'Report' : 'Manual';
+        const del = tr.querySelector('.del');
+        del.setAttribute('aria-label', `Delete entry for ${l.date}`);
+        del.addEventListener('click', () => { saveLogs(loadLogs().filter((x) => x.id !== l.id)); renderTracker(); logMsg.textContent = `Deleted the entry for ${l.date}.`; logMsg.className = 'form-msg'; });
         rows.appendChild(tr);
       }
     }
     monthInput.addEventListener('change', renderTracker);
 
-    rateForm.addEventListener('submit', (e) => {
+    $('rate-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = Number(rateForm.elements.rate.value);
-      if (!(v > 0)) { rateMsg.textContent = 'Enter a rate above 0.'; rateMsg.className = 'form-msg err'; return; }
-      store.set(RA.rateKey, String(v));
-      rateMsg.textContent = 'Rate saved in this browser.'; rateMsg.className = 'form-msg ok';
+      const v = Number(e.target.elements.rate.value), msg = $('rate-msg');
+      if (!(v > 0)) { msg.textContent = 'Enter a rate above 0.'; msg.className = 'form-msg err'; return; }
+      store.set(RATE, String(v)); msg.textContent = 'Rate saved in this browser.'; msg.className = 'form-msg ok'; renderTracker();
+    });
+
+    $('import-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ta = $('import-text'), msg = $('import-msg');
+      const re = /#SIGMAH-RA\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})\s+([\d.]+)(?:\s*\|\s*(.*))?/g;
+      const found = [...ta.value.matchAll(re)];
+      if (!found.length) { msg.textContent = 'No report found. Paste the whole message, including the line that starts with #SIGMAH-RA.'; msg.className = 'form-msg err'; ta.focus(); return; }
+      let logs = loadLogs(); const added = [];
+      for (const [, date, tin, tout, , note] of found) {
+        const mins = minsBetween(tin, tout);
+        if (mins <= 0) continue;
+        const hours = Math.min(RULES.perDay, Math.round(mins / 6) / 10); // recompute from times, don't trust the hours field
+        logs = logs.filter((l) => !(l.date === date && l.source === 'report'));
+        logs.push({ id: newId(), date, in: tin, out: tout, hours, note: (note || '').trim(), source: 'report' });
+        added.push(`${date} (${fmtH(hours)} h)`);
+      }
+      if (!added.length) { msg.textContent = 'The report’s times don’t make sense (check-out before check-in).'; msg.className = 'form-msg err'; return; }
+      saveLogs(logs); ta.value = '';
+      monthInput.value = found[found.length - 1][1].slice(0, 7);
       renderTracker();
+      msg.textContent = `Added ${added.join(', ')}.`; msg.className = 'form-msg ok';
     });
 
     logForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const date = logForm.elements.date.value;
-      const hours = Number(logForm.elements.hours.value);
-      const note = logForm.elements.note.value.trim();
-      logMsg.className = 'form-msg';
+      const date = logForm.elements.date.value, hours = Number(logForm.elements.hours.value), note = logForm.elements.note.value.trim();
       ['date', 'hours'].forEach((n) => logForm.elements[n].removeAttribute('aria-invalid'));
-      if (!date) { return fail('date', 'Choose a date.'); }
-      if (!(hours > 0) || hours > RA.perDay) { return fail('hours', `Enter between 0.5 and ${RA.perDay} hours.`); }
+      const fail = (name, text) => { const f = logForm.elements[name]; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'log-msg'); logMsg.textContent = text; logMsg.className = 'form-msg err'; f.focus(); };
+      if (!date) return fail('date', 'Choose a date.');
+      if (!(hours > 0) || hours > RULES.perDay) return fail('hours', `Enter between 0.5 and ${RULES.perDay} hours.`);
       const logs = loadLogs();
-      const sameDay = logs.filter((l) => l.date === date).reduce((s, l) => s + l.hours, 0);
-      if (sameDay + hours > RA.perDay) { return fail('hours', `That would make ${fmtH(sameDay + hours)} h on ${date}; the daily limit is ${RA.perDay} h.`); }
-      logs.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date, hours, note });
-      if (!saveLogs(logs)) { return fail('date', 'This browser blocked saving. Try a normal (not private) window.'); }
+      const same = logs.filter((l) => l.date === date).reduce((s, l) => s + l.hours, 0);
+      if (same + hours > RULES.perDay) return fail('hours', `That would make ${fmtH(same + hours)} h on ${date}; the daily limit is ${RULES.perDay} h.`);
+      logs.push({ id: newId(), date, hours, note, source: 'manual' });
+      if (!saveLogs(logs)) return fail('date', 'This browser blocked saving. Try a normal (not private) window.');
       if (!date.startsWith(monthInput.value)) monthInput.value = date.slice(0, 7);
-      const off = !RA.days.includes(dayOf(date));
       logForm.elements.hours.value = ''; logForm.elements.note.value = '';
       renderTracker();
-      logMsg.textContent = `Logged ${fmtH(hours)} h on ${date}.` + (off ? ` Note: ${DAY_NAMES[dayOf(date)]} is outside the Sunday–Wednesday schedule.` : '');
-      logMsg.classList.add('ok');
+      const off = !RULES.days.includes(dayOf(date));
+      logMsg.textContent = `Logged ${fmtH(hours)} h on ${date}.` + (off ? ` ${DAY[dayOf(date)]} is outside the Sunday–Wednesday schedule.` : '');
+      logMsg.className = 'form-msg ok';
     });
-    function fail(name, text) {
-      const f = logForm.elements[name];
-      f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'log-msg');
-      logMsg.textContent = text; logMsg.className = 'form-msg err'; f.focus();
-    }
 
     render(false);
   </script>

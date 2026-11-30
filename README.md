@@ -4,7 +4,7 @@ A sister concern of AICL. A one-page site for the lab's research areas, publicat
 
 - **Repo:** `sigmahlab/sigmahlab` → `https://sigmahlab.github.io/sigmahlab/`
 - **Accent:** indigo `#3D3A8F` on the shared AICL Navy + Gold tokens
-- **Contact form:** opens the visitor's email app addressed to `aiclgroup@outlook.com` (set by `data-mailto` on `#contact-form`)
+- **Contact form:** opens the visitor's email app addressed to `sigmahresearchlab@outlook.com` (set by `data-mailto` on `#contact-form`)
 
 ## Content to confirm
 

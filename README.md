@@ -18,6 +18,7 @@ Every member has a personal profile page at `people/<id>/` (for example `https:/
 - **Work progress:** add items like `{ "title": "Thesis chapter 2", "percent": 40, "note": "Draft in review", "updated": "2026-12-05" }`. 100% shows green.
 - **Photo:** put an image in `assets/people/` and set `"photo": "assets/people/<file>.jpg"`.
 - **Add a member:** add an entry, then run `python3 tools/make_profiles.py` to create their page.
+- **Roles (`group`):** `advisor` (Lab Advisor), `supervisor` (Supervisor), `lead` (Lead Researcher), `researcher` (Researcher), `coordinator` (Research Coordinator), `hr` (Lab HR), `lab` (Research Assistants & Interns), `haven` (Team HAVEN). A role with nobody in it shows under "Roles to be announced" and moves into its own section once someone is added.
 - Public info only: never add emails, phone numbers or chat IDs.
 
 ## RA daily attendance (Anita)

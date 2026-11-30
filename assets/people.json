@@ -1,7 +1,13 @@
 {
   "$comment": "Single source for the Team page and every member profile (people/<id>/). Public info only: never add emails, phone numbers or chat IDs. Leave a link as null to hide it. Progress percent is 0-100; 'updated' is YYYY-MM-DD.",
   "groups": [
-    { "id": "lab", "name": "Lab members" },
+    { "id": "advisor", "name": "Lab Advisor", "note": "Guides the lab’s research direction." },
+    { "id": "supervisor", "name": "Supervisor", "note": "Supervises research projects and students." },
+    { "id": "lead", "name": "Lead Researcher", "note": "Leads research projects from idea to paper." },
+    { "id": "researcher", "name": "Researcher", "note": "Carries out the lab’s research." },
+    { "id": "coordinator", "name": "Research Coordinator", "note": "Keeps projects, schedules and people in step." },
+    { "id": "hr", "name": "Lab HR", "note": "Looks after people, onboarding and records." },
+    { "id": "lab", "name": "Research Assistants & Interns" },
     { "id": "haven", "name": "Team HAVEN", "note": "A research team that works with the lab." }
   ],
   "people": [

@@ -198,7 +198,7 @@
     @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; gap: var(--s6); } }
 
     /* ---------- Team page ---------- */
-    .page-top { padding: clamp(40px, 6vw, 72px) 0 var(--s6); }
+    .page-top { padding-top: clamp(40px, 6vw, 72px); padding-bottom: var(--s6); }
     .back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 0.9375rem; color: var(--ink-muted); text-decoration: none; }
     .back:hover { color: var(--ink); }
     .back svg { width: 16px; height: 16px; }
@@ -225,6 +225,18 @@
     .person h3 a { text-decoration: none; }
     .person h3 a:hover { text-decoration: underline; }
     .team-loading { color: var(--ink-muted); }
+    .role-filter { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s7); }
+    .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 500 0.9375rem/1 var(--font-body); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+    .chip span { font-size: 0.8125rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip[aria-pressed="true"] span { color: var(--on-dark-muted); }
+    .vacant-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s3); }
+    .vacant { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s4); border: 1px dashed #B9B09A; border-radius: var(--r-lg); }
+    .vacant .avatar { width: 40px; height: 40px; background: var(--paper); color: var(--ink-muted); border: 1px dashed #B9B09A; }
+    .vacant .avatar svg { width: 20px; height: 20px; }
+    .vacant h3 { font: 600 1rem/1.3 var(--font-body); letter-spacing: 0; }
+    .vacant p { margin-top: 2px; font-size: 0.875rem; color: var(--ink-muted); }
     .gh { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.9375rem; font-weight: 600; color: var(--accent-deep); text-decoration: none; align-self: flex-start; }
     .gh:hover { text-decoration: underline; }
     .gh svg { width: 18px; height: 18px; }
@@ -1252,10 +1264,22 @@
       fetch('assets/people.json', { cache: 'no-cache' })
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then((d) => {
-          box.innerHTML = d.groups.map((g) => {
+          const count = (id) => d.people.filter((p) => p.group === id).length;
+          const chips = `<div class="role-filter" role="group" aria-label="Filter by role">
+              <button type="button" class="chip" data-role="all" aria-pressed="true">All <span>${d.people.length}</span></button>
+              ${d.groups.map((g) => `<button type="button" class="chip" data-role="${g.id}" aria-pressed="false">${esc(g.name)} <span>${count(g.id)}</span></button>`).join('')}
+            </div>`;
+          const vacant = d.groups.filter((g) => !count(g.id));
+          const vacantHtml = vacant.length ? `<div class="team-group" data-vacant aria-labelledby="g-vacant">
+              <div class="team-group-head"><h2 id="g-vacant">Roles to be announced</h2><p>Each profile appears here once the role is filled.</p></div>
+              <ul class="vacant-list">${vacant.map((g) => `<li class="vacant" data-role="${g.id}">
+                <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+                <div><h3>${esc(g.name)}</h3>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div>
+              </li>`).join('')}</ul>
+            </div>` : '';
+          box.innerHTML = chips + d.groups.filter((g) => count(g.id)).map((g) => {
             const people = d.people.filter((p) => p.group === g.id);
-            if (!people.length) return '';
-            return `<div class="team-group" aria-labelledby="g-${g.id}">
+            return `<div class="team-group" data-group="${g.id}" aria-labelledby="g-${g.id}">
               <div class="team-group-head"><h2 id="g-${g.id}">${esc(g.name)}</h2>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div>
               <ul class="people">${people.map((p) => {
                 const url = `people/${p.id}/`;
@@ -1269,7 +1293,20 @@
                   </div>
                 </li>`; }).join('')}</ul>
             </div>`;
-          }).join('');
+          }).join('') + vacantHtml;
+          box.querySelector('.role-filter').addEventListener('click', (e) => {
+            const chip = e.target.closest('.chip');
+            if (!chip) return;
+            const role = chip.dataset.role, all = role === 'all';
+            box.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+            box.querySelectorAll('.team-group[data-group]').forEach((g) => { g.hidden = !all && g.dataset.group !== role; });
+            const vs = box.querySelector('[data-vacant]');
+            if (vs) {
+              let any = false;
+              vs.querySelectorAll('.vacant').forEach((li) => { li.hidden = !all && li.dataset.role !== role; any = any || !li.hidden; });
+              vs.hidden = !any;
+            }
+          });
         })
         .catch(() => { box.innerHTML = '<p class="team-loading">The team list couldn’t load. Refresh the page to try again.</p>'; });
     })();

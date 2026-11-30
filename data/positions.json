@@ -35,6 +35,13 @@
       "form_url": ""
     }
   ],
+  "selection_process": [
+    { "icon": "send", "title": "Apply online", "text": "Fill in the application form with your CV, photo, research topics and links, and accept the role's responsibilities and the terms." },
+    { "icon": "search", "title": "Application review", "text": "The lab reviews every application: your background, CV, research interests and work on GitHub and other profiles." },
+    { "icon": "mail", "title": "Primary selection and interview", "text": "If you are shortlisted, we send you an official email from sigmahresearchlab@outlook.com inviting you to a short interview call or meeting." },
+    { "icon": "award", "title": "Final selection", "text": "If you pass the interview, you are assigned a specific role in the lab, a personal Lab ID and a member profile on this website." },
+    { "icon": "lock", "title": "Log in to the lab", "text": "You receive your Lab ID and a secret password in separate messages, and use them with Log in to open your member dashboard." }
+  ],
   "application_roles": [
     {
       "role": "Research Assistant",

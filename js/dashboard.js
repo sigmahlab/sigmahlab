@@ -1,5 +1,5 @@
 /* SIGMAH Research Lab: member and RA dashboards (moved unchanged from the old single page).
-   Client-side only: the passcode check keeps casual visitors out but is NOT real security.
+   Opened with a personal Lab ID + password (js/layout.js, data/accounts.json); checked in the browser.
    All attendance data stays in the browser's localStorage. */
 (function () {
     'use strict';
@@ -30,7 +30,7 @@
       const hours = Math.min(RULES.perDay, dayHours(rec));
       const tasks = (rec.tasks || '').replace(/\s+/g, ' ').trim();
       return [
-        'Sigmah RA daily report — Anita Tasnim Proma',
+        `Sigmah RA daily report — ${(SG.getSession() || {}).name || 'Research Assistant'} (${(SG.getSession() || {}).lab_id || ''})`,
         `Date: ${date} (${DAY[dayOf(date)]})`,
         `Check-in: ${rec.in}   Check-out: ${rec.out}`,
         `Hours: ${fmtH(hours)}`,
@@ -153,10 +153,17 @@
 
     // ---------- Show the view for the signed-in role ----------
     const DASH = { member: 'member-view', ra: 'ra-view' };
-    const role = store.get(SG.SESSION);
-    if (role && !DASH[role]) store.del(SG.SESSION); // old admin sessions no longer open here
-    const view = DASH[role] || 'signin-view';
+    const me = SG.getSession(); // { lab_id, role, person, name, title } from the Lab ID login
+    const view = (me && DASH[me.role]) || 'signin-view';
     $(view).hidden = false;
+    if (me) {
+      const first = String(me.name).split(' ')[0];
+      document.querySelectorAll('[data-me="first"]').forEach((el) => { el.textContent = first; });
+      document.querySelectorAll('[data-me="name"]').forEach((el) => { el.textContent = me.name; });
+      document.querySelectorAll('[data-me="labid"]').forEach((el) => { el.textContent = me.lab_id; });
+      document.querySelectorAll('[data-me="title"]').forEach((el) => { el.textContent = me.title || (me.role === 'ra' ? 'Research Assistant' : 'Lab member'); });
+      document.querySelectorAll('[data-me="profile"]').forEach((el) => { el.href = SG.url(`people/${me.person}/`); });
+    }
     if (view === 'ra-view') renderRA();
     const h = document.querySelector(`#${view} h1`);
     if (h) h.focus({ preventScroll: true });

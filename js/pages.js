@@ -546,9 +546,14 @@
           ? `<a class="btn btn-primary" href="${esc(r.form_url || url(`register/?role=${encodeURIComponent(r.apply_as || r.role)}`))}"${r.form_url ? ' rel="noopener"' : ''}>Apply ${icon(r.form_url ? 'ext' : 'arrow')}</a>`
           : '<span class="btn btn-disabled" aria-disabled="true">Closed</span>'}</div>
       </article></li>`).join('')}</ul>`) +
-      section(`<div class="notice-box"><span class="dlg-icon">${icon('user', '')}</span><div><h3>Want to become a lab member?</h3><p>Fill in the member registration form. Once it is reviewed you get a passcode to log in to the member dashboard.</p><div class="btn-row" style="margin-top:14px"><a class="btn btn-primary" href="${url('register/')}">Register as a member ${arrow}</a></div></div></div>
+      (pos.selection_process && pos.selection_process.length ? section(`${heading('Selection Process', { sub: 'What happens after you apply.' })}${processHTML(pos.selection_process)}`) : '') +
+      section(`<div class="notice-box"><span class="dlg-icon">${icon('user', '')}</span><div><h3>Want to become a lab member?</h3><p>Fill in the application form. If you are selected, you get your own Lab ID and password to log in to your member dashboard.</p><div class="btn-row" style="margin-top:14px"><a class="btn btn-primary" href="${url('register/')}">Apply to join ${arrow}</a></div></div></div>
         <div class="notice-box" style="margin-top:20px"><span class="dlg-icon">${icon('chat', '')}</span><div><h3>Not sure which role fits?</h3><p>Write to us at <a href="mailto:${esc(site.email)}">${esc(site.email)}</a> with your idea, a little about yourself and links to your work.</p></div></div>`, 'soft');
   }
+
+  /* Selection process: numbered steps from positions.json -> selection_process */
+  const processHTML = (steps, compact) => `<ol class="process${compact ? ' compact' : ''}">${(steps || []).map((s, i) =>
+    `<li><span class="p-ico" aria-hidden="true">${icon(s.icon || 'check', '')}</span><div><span class="p-step">Step ${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join('')}</ol>`;
 
   // ---------- Member registration / application form ----------
   /* Nationality list: data/nationalities.json (built from the open mledoze/countries dataset, ODbL);
@@ -668,11 +673,8 @@
     const opt = (list, pick) => list.map((v) => `<option${v === pick ? ' selected' : ''}>${esc(v)}</option>`).join('');
     main.innerHTML = section(`<div class="two-col top apply-layout">
       <div>${heading('Apply to Join', { split: 2, sub: 'Tell us about yourself and the role you want. Read the responsibilities and the terms carefully: you tick each one before you can apply.' })}
-        <ol class="numbered" style="margin-top:8px">
-          <li><p><b>Fill in the form</b>, upload your CV or resume and a photo, and pick the role you want.</p></li>
-          <li><p><b>Tick every responsibility</b> for that role and accept the terms.</p></li>
-          <li><p><b>We review it</b>, may ask for a short call, and reply by email with your member passcode if you are accepted.</p></li>
-        </ol>
+        <h3 class="side-title">Selection process</h3>
+        ${processHTML(pos.selection_process, true)}
         <p class="small muted" style="margin-top:20px">Applying does not create an account straight away.${pos.items.some((r) => r.open) ? ` See the <a href="${url('join/')}">open roles</a>.` : ''}</p>
       </div>
       <form class="card form-grid" id="reg-form" novalidate>

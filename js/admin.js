@@ -169,6 +169,43 @@
       logMsg.className = 'form-msg ok';
     });
 
+    // ---------- Selection emails (opened in the admin's mail app; nothing is stored) ----------
+    const selForm = $('sel-form'), selMsg = $('sel-msg');
+    const SIGN = '\n\nBest regards,\nSIGMAH Research Lab\nsigmahresearchlab@outlook.com\nhttps://sigmahlab.github.io/sigmahlab/';
+    const MAILS = {
+      interview: { need: ['name', 'email', 'role', 'when', 'where'], subject: (v) => `SIGMAH Research Lab: primary selection and interview (${v.role})`,
+        body: (v) => `Dear ${v.name},\n\nThank you for applying to SIGMAH Research Lab for the ${v.role} position. We are pleased to tell you that you have passed the primary selection.\n\nWe would like to invite you to a short interview:\n\nDate and time: ${v.when}\nWhere: ${v.where}\n\nThe interview takes about 20–30 minutes. Please be ready to talk about your background, your CV and the research topics you chose. Kindly reply to this email to confirm that you can attend, or suggest another time.` },
+      final: { need: ['name', 'email', 'role', 'labid'], subject: (v) => `SIGMAH Research Lab: final selection — welcome to the lab`,
+        body: (v) => `Dear ${v.name},\n\nCongratulations! After reviewing your application and interview, we are delighted to offer you the position of ${v.role} at SIGMAH Research Lab.\n\nYour Lab ID: ${v.labid}\n${v.start ? `Start date: ${v.start}\n` : ''}\nYour password will be sent to you in a separate message. Use your Lab ID and password with "Log in" on our website to open your member dashboard. Please keep your password private and do not share it with anyone.\n\nYour member profile will appear on the People page. Please reply with your photo, a short bio and any profile links you would like us to show.\n\nAs agreed in your application, the lab's Terms & Conditions and Non-Disclosure Agreement apply from your first day.` },
+      password: { need: ['name', 'email', 'labid'], subject: () => 'SIGMAH Research Lab: your login password',
+        body: (v) => `Dear ${v.name},\n\nHere is the password for your Lab ID ${v.labid}:\n\nPassword: [paste the password from member-credentials.txt here]\n\nLog in at https://sigmahlab.github.io/sigmahlab/ with "Log in". Keep this password private. If you think someone else knows it, tell us and we will reset it.` },
+      regret: { need: ['name', 'email', 'role'], subject: (v) => `SIGMAH Research Lab: your application (${v.role})`,
+        body: (v) => `Dear ${v.name},\n\nThank you for your interest in SIGMAH Research Lab and for the time you put into your application for the ${v.role} position.\n\nAfter careful review, we are not able to offer you a place at this time. This decision reflects the number of applications and our current needs, not your potential. You are welcome to apply again in the future.\n\nWe wish you every success in your studies and research.` },
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sel]');
+      if (!b) return;
+      const t = MAILS[b.dataset.sel];
+      const v = Object.fromEntries([...selForm.elements].map((el) => [el.name, el.value.trim()]));
+      selForm.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const missing = t.need.filter((n) => !v[n] || (n === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v[n])));
+      if (missing.length) {
+        missing.forEach((n) => selForm.elements[n].setAttribute('aria-invalid', 'true'));
+        selForm.elements[missing[0]].focus();
+        selMsg.textContent = 'Fill in: ' + missing.map((n) => selForm.elements[n].closest('label').firstChild.textContent.trim()).join(', ') + '.';
+        selMsg.className = 'form-msg err';
+        return;
+      }
+      if (b.dataset.sel === 'final' && !/^SGM-\d{4}-\d{3,}$/i.test(v.labid)) {
+        selForm.elements.labid.setAttribute('aria-invalid', 'true'); selForm.elements.labid.focus();
+        selMsg.textContent = 'Lab IDs look like SGM-2026-002. Create the account first with tools/add_account.py.'; selMsg.className = 'form-msg err';
+        return;
+      }
+      location.href = `mailto:${encodeURIComponent(v.email)}?subject=${encodeURIComponent(t.subject(v))}&body=${encodeURIComponent(t.body(v) + SIGN)}`;
+      selMsg.textContent = `Opened the “${b.textContent.trim()}” email for ${v.name} in your mail app. Check it, then press Send.`;
+      selMsg.className = 'form-msg ok';
+    });
+
     // ---------- Show the gate or the tracker ----------
     function show(note) {
       const ok = signedIn();

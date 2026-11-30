@@ -43,10 +43,10 @@
       <div class="container">
         <div class="panel" style="max-width:640px">
           <h1 id="signin-title" tabindex="-1" style="font:700 32px/1.2 var(--sg-font-display)">Lab dashboard</h1>
-          <p class="panel-sub" style="margin-top:12px">Log in with your member passcode to open your dashboard.</p>
+          <p class="panel-sub" style="margin-top:12px">Log in with your Lab ID and password to open your dashboard. Lab IDs are given to members after final selection.</p>
           <div class="btn-row" style="margin-top:24px">
             <button class="btn btn-primary" type="button" data-login>Log in</button>
-            <a class="btn btn-secondary" href="../register/">Register as a member</a>
+            <a class="btn btn-secondary" href="../register/">Apply to join</a>
           </div>
         </div>
       </div>
@@ -57,9 +57,9 @@
       <div class="container">
         <div class="dash-head">
           <div>
-            <span class="tag who">Signed in as lab member</span>
-            <h1 id="member-title" tabindex="-1">Welcome to the Sigmah member area.</h1>
-            <p>Lab updates for members will appear here.</p>
+            <span class="tag who">Lab ID <span data-me="labid"></span></span>
+            <h1 id="member-title" tabindex="-1">Welcome, <span data-me="first">member</span>.</h1>
+            <p><span data-me="title"></span> · <a data-me="profile" href="../people/">View my profile</a></p>
           </div>
           <div class="dash-actions">
             <a class="btn btn-quiet" href="../"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>View site</a>
@@ -78,8 +78,8 @@
       <div class="container">
         <div class="dash-head">
           <div>
-            <span class="tag who">Signed in as Research Assistant</span>
-            <h1 id="ra-view-title" tabindex="-1">Hello, Anita.</h1>
+            <span class="tag who">Research Assistant · Lab ID <span data-me="labid"></span></span>
+            <h1 id="ra-view-title" tabindex="-1">Hello, <span data-me="first">there</span>.</h1>
             <p id="ra-today-line">Today</p>
           </div>
           <div class="dash-actions">

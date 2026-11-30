@@ -28,6 +28,31 @@
           </div>
         </div>
 
+        <div class="panel" aria-labelledby="sel-title">
+          <h2 id="sel-title">Selection emails</h2>
+          <p class="panel-sub">Fill in the applicant’s details and open a ready-made official email in your mail app (send it from sigmahresearchlab@outlook.com). Nothing here is stored or published.</p>
+          <form class="form-grid" id="sel-form" novalidate style="margin-top:16px">
+            <label>Applicant name<input name="name" autocomplete="off"></label>
+            <label>Applicant email<input name="email" type="email" autocomplete="off"></label>
+            <label>Position<input name="role" placeholder="e.g. Research Assistant" autocomplete="off"></label>
+            <label>Interview date and time<input name="when" placeholder="e.g. Sunday 7 December, 4:00 pm (Dhaka time)" autocomplete="off"></label>
+            <label class="wide">Meeting link or place <small>(interview)</small><input name="where" placeholder="Google Meet / Zoom link, or the meeting place" autocomplete="off"></label>
+            <label>Lab ID <small>(final selection)</small><input name="labid" placeholder="SGM-2026-002" autocomplete="off"></label>
+            <label>Start date <small>(final selection)</small><input name="start" placeholder="e.g. 14 December 2026" autocomplete="off"></label>
+          </form>
+          <div class="row-actions" style="margin-top:16px">
+            <button class="btn btn-primary" type="button" data-sel="interview">Primary selection + interview</button>
+            <button class="btn btn-primary" type="button" data-sel="final">Final selection (Lab ID)</button>
+            <button class="btn btn-secondary" type="button" data-sel="password">Password message</button>
+            <button class="btn btn-quiet" type="button" data-sel="regret">Not selected</button>
+          </div>
+          <p class="form-msg" id="sel-msg" role="status" aria-live="polite"></p>
+          <ol class="steps-mini">
+            <li>Create the account first: <code>python3 tools/add_account.py --person &lt;id&gt; --role member</code> (or <code>ra</code>). It gives the Lab ID and saves the password privately.</li>
+            <li>Send <b>Final selection</b> (with the Lab ID), then the password in a <b>separate</b> message (the Password message button, or WhatsApp).</li>
+          </ol>
+        </div>
+
         <div class="panel" aria-labelledby="imp-title">
           <h2 id="imp-title">Add Anita’s daily report</h2>
           <p class="panel-sub">Paste the report Anita sends after she checks out. You can paste several at once.</p>

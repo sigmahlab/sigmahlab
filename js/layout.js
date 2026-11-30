@@ -226,10 +226,11 @@
     <form class="dlg" id="login-form" novalidate>
       <span class="dlg-icon">${icon('lock', '')}</span>
       <h2 id="login-title">Log in</h2>
-      <p id="login-help">Enter the member passcode the lab gave you.</p>
-      <label>Passcode<input type="password" name="passcode" autocomplete="current-password" required></label>
+      <p id="login-help">Use the Lab ID and password the lab sent you.</p>
+      <label>Lab ID<input name="labid" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="SGM-2026-001" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
       <p class="form-msg" id="login-msg" role="status" aria-live="polite"></p>
-      <p class="small">Not a member yet? <a href="${url('register/')}">Register here</a>.</p>
+      <p class="small">Not a member yet? <a href="${url('register/')}">Apply to join</a>. Forgot your password? Email the lab to reset it.</p>
       <div class="dlg-actions">
         <button type="button" class="btn btn-quiet" data-close>Cancel</button>
         <button type="submit" class="btn btn-primary">Log in</button>
@@ -251,19 +252,27 @@
     });
   }
 
-  // ---------- Member login (client-side only; NOT real security). The admin panel has its own login. ----------
-  const HASH = {
-    member: '357e4566abcd217c2c566647e46d93010cae9689d5de55c82f6cfd00877c0482',
-    ra: '269b969057f258bd427872479f478c069ef4b9f74ccc6d12ce0dcd66582c6b48',
-  };
+  // ---------- Member login: personal Lab ID + password (accounts in data/accounts.json, made with tools/add_account.py).
+  // Passwords are checked against salted PBKDF2 hashes in the browser; the admin panel has its own separate login.
   const SESSION = 'sigmah.session';
-  if (store.get(SESSION) && !HASH[store.get(SESSION)]) store.del(SESSION); // drop old admin sessions
-  async function sha256(t) {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
-    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  const SESSION_DAYS = 7;
+  function getSession() {
+    try {
+      const s = JSON.parse(store.get(SESSION));
+      if (s && s.lab_id && s.role && s.exp > Date.now()) return s;
+    } catch (e) { /* old shared-passcode sessions are plain text: drop them */ }
+    if (store.get(SESSION)) store.del(SESSION);
+    return null;
   }
+  const hexOf = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  async function pbkdf2(pw, saltHex, iterations) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const salt = new Uint8Array(saltHex.match(/../g).map((x) => parseInt(x, 16)));
+    return hexOf(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256));
+  }
+  const sameHex = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
   function renderUtil() {
-    const role = store.get(SESSION);
+    const role = getSession();
     const auth = role
       ? `<a class="util-btn" href="${url('dashboard/')}">${icon('grid')}My dashboard</a><button type="button" class="util-btn solid" data-logout>${icon('out')}Log out</button>`
       : `<a class="util-btn" href="${url('register/')}">${icon('pen')}Register</a><button type="button" class="util-btn solid" data-login>${icon('user')}Log in</button>`;
@@ -281,22 +290,49 @@
 
   const loginForm = $('login-form'), loginMsg = $('login-msg');
   function openLogin() {
-    if (store.get(SESSION)) { location.href = url('dashboard/'); return; } // already signed in
+    if (getSession()) { location.href = url('dashboard/'); return; } // already signed in
     loginForm.reset(); loginMsg.textContent = ''; loginMsg.className = 'form-msg';
-    loginForm.elements.passcode.removeAttribute('aria-invalid');
+    ['labid', 'password'].forEach((n) => loginForm.elements[n].removeAttribute('aria-invalid'));
     closeNav();
-    $('login-dialog').showModal(); loginForm.elements.passcode.focus();
+    $('login-dialog').showModal(); loginForm.elements.labid.focus();
   }
+  const FAILS = 'sigmah.login.fail';
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = loginForm.elements.passcode;
-    const bad = (msg) => { loginMsg.textContent = msg; loginMsg.className = 'form-msg err'; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'login-msg'); f.select(); };
-    if (!f.value) return bad('Enter the passcode.');
+    const idEl = loginForm.elements.labid, pwEl = loginForm.elements.password, btn = loginForm.querySelector('button[type="submit"]');
+    const bad = (msg, el) => { loginMsg.textContent = msg; loginMsg.className = 'form-msg err'; (el || pwEl).setAttribute('aria-invalid', 'true'); (el || pwEl).setAttribute('aria-describedby', 'login-msg'); (el || pwEl).focus(); };
+    ['labid', 'password'].forEach((n) => loginForm.elements[n].removeAttribute('aria-invalid'));
+    const labId = idEl.value.trim().toUpperCase();
+    if (!labId) return bad('Enter your Lab ID.', idEl);
+    if (!pwEl.value) return bad('Enter your password.');
     if (!window.crypto || !crypto.subtle) return bad('Login needs a secure (https) connection.');
-    const h = await sha256(f.value);
-    const role = h === HASH.member ? 'member' : h === HASH.ra ? 'ra' : null;
-    if (!role) return bad('That passcode isn’t right. Try again.');
-    store.set(SESSION, role);
+    let lock = { n: 0, until: 0 };
+    try { lock = JSON.parse(store.get(FAILS)) || lock; } catch (err) { /* ignore */ }
+    if (Date.now() < lock.until) return bad(`Too many attempts. Try again in ${Math.ceil((lock.until - Date.now()) / 1000)} s.`);
+    btn.disabled = true; btn.textContent = 'Checking…';
+    let ok = false, acct = null, people = [];
+    try {
+      const [acc, pd] = await Promise.all([data('accounts'), data('people')]);
+      people = pd.people;
+      acct = (acc.accounts || []).find((a) => a.lab_id.toUpperCase() === labId);
+      // Hash even when the ID is unknown, so a wrong ID and a wrong password take the same time
+      const h = await pbkdf2(pwEl.value, acct ? acct.salt : '00'.repeat(16), acc.iterations || 600000);
+      ok = !!acct && acct.active !== false && sameHex(h, acct.hash);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Log in';
+      return bad('Login is unavailable right now. Please try again later.');
+    }
+    btn.disabled = false; btn.textContent = 'Log in';
+    if (!ok) {
+      const n = lock.n + 1;
+      store.set(FAILS, JSON.stringify({ n, until: n >= 5 ? Date.now() + 30000 * 2 ** (n - 5) : 0 }));
+      if (acct && acct.active === false) return bad('This Lab ID is disabled. Please contact the lab.', idEl);
+      return bad('That Lab ID or password isn’t right. Try again.');
+    }
+    store.del(FAILS);
+    const person = people.find((p) => p.id === acct.person) || {};
+    store.set(SESSION, JSON.stringify({ lab_id: acct.lab_id, role: acct.role, person: acct.person, name: person.name || acct.lab_id,
+      title: person.title || '', exp: Date.now() + SESSION_DAYS * 864e5 }));
     location.href = url('dashboard/');
   });
 
@@ -445,5 +481,5 @@
     if (hit) location.replace(url(hit));
   }
 
-  window.SG = { ROOT, url, data, esc, slugify, initials, icon, fmtDate, heading, store, setTitle, setBanner, siteReady, aboutAvail, PAGE, SESSION };
+  window.SG = { ROOT, url, data, esc, slugify, initials, icon, fmtDate, heading, store, setTitle, setBanner, siteReady, aboutAvail, PAGE, SESSION, getSession };
 })();

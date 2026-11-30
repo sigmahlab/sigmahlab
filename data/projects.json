@@ -4,35 +4,66 @@
     {
       "title": "UNet-MSMamba for remote sensing",
       "status": "ongoing",
-      "areas": ["geo-spatial-and-remote-sensing", "image-segmentation"],
+      "areas": [
+        "geo-spatial-and-remote-sensing",
+        "image-segmentation"
+      ],
       "members": [],
       "summary": "A UNet-style model that brings DINOv3 features together with multi-scale Mamba to segment land and features in remote sensing images.",
-      "methods": ["DINOv3", "Mamba", "UNet", "Semantic segmentation"],
+      "methods": [
+        "DINOv3",
+        "Mamba",
+        "UNet",
+        "Semantic segmentation"
+      ],
       "cover": "",
       "publication": "icarc-2027-unet-msmamba",
-      "links": { "code": "", "demo": "" }
+      "links": {
+        "code": "",
+        "demo": ""
+      }
     },
     {
       "title": "Calibrated cardiovascular risk prediction",
       "status": "completed",
-      "areas": ["health-ai", "efficient-model-design"],
+      "areas": [
+        "health-ai",
+        "efficient-model-design"
+      ],
       "members": [],
       "summary": "Compact machine learning models that predict cardiovascular disease, stay well calibrated and report how uncertain each prediction is.",
-      "methods": ["Calibration", "Uncertainty", "Compact models"],
+      "methods": [
+        "Calibration",
+        "Uncertainty",
+        "Compact models"
+      ],
       "cover": "",
       "publication": "iccit-2026-cvd",
-      "links": { "code": "", "demo": "" }
+      "links": {
+        "code": "",
+        "demo": ""
+      }
     },
     {
       "title": "Instance segmentation for autonomous driving",
       "status": "completed",
-      "areas": ["image-segmentation"],
+      "areas": [
+        "image-segmentation",
+        "autonomous-driving"
+      ],
       "members": [],
       "summary": "A composite dual-attention Transformer that finds and separates each object in a street scene, using query-based instance segmentation.",
-      "methods": ["Transformers", "Dual attention", "Instance segmentation"],
+      "methods": [
+        "Transformers",
+        "Dual attention",
+        "Instance segmentation"
+      ],
       "cover": "",
       "publication": "iccit-2025-cdat",
-      "links": { "code": "", "demo": "" }
+      "links": {
+        "code": "",
+        "demo": ""
+      }
     }
   ]
 }

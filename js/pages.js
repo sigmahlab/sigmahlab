@@ -224,7 +224,7 @@
       </section>
       ${stats.length ? `<section><div class="container"><ul class="stats" aria-label="SIGMAH in numbers">${stats.map(([n, l]) => `<li class="stat"><b>${n}</b><span>${esc(l)}</span></li>`).join('')}</ul></div></section>` : ''}
       ${section(`<div class="two-col"><div>${heading('About SIGMAH')}<div class="prose"><p>${esc(about.intro[0])}</p></div>${more('about/', 'Read more')}</div>${aboutArt()}</div>`)}
-      ${section(`${heading('Research Areas', { sub: 'Six areas, one question: can people trust what the model tells them?' })}<ul class="info-grid three">${areas.map((a) => areaCard(a, pubs, projs)).join('')}</ul>${more('research/', 'All research areas')}`, 'soft')}
+      ${section(`${heading('Research Areas', { sub: `${areas.length} areas, one question: can people trust what the model tells them?` })}<ul class="info-grid three">${areas.map((a) => areaCard(a, pubs, projs)).join('')}</ul>${more('research/', 'All research areas')}`, 'soft')}
       ${pubs.length ? section(`${heading('Latest Publications')}<ol class="cites">${pubs.slice(0, 3).map((p) => citeCard(p, { link: true })).join('')}</ol>${more('publications/', 'All publications')}`) : ''}
       ${news.length ? section(`${heading('Latest News')}<ul class="news-list">${news.map(newsItem).join('')}</ul>${more('news/', 'All news')}`, 'soft') : ''}
       ${(site.partners || []).length ? section(`${heading('Our Partners')}<ul class="partners">${site.partners.map((p) => `<li>${p.url ? `<a href="${esc(p.url)}" rel="noopener">` : ''}<img src="${esc(url(p.logo))}" alt="${esc(p.name)}">${p.url ? '</a>' : ''}</li>`).join('')}</ul>`) : ''}`;
@@ -586,14 +586,21 @@
       if (codeSel) { codeSel.innerHTML = '<option value="" data-dial="">Code</option>'; codeSel.disabled = false; codeSel.closest('.phone-field').querySelector('input').placeholder = '+880 1XXXXXXXXX (with country code)'; }
     }
   }
-  /* Photo: cropped to a centred square and resized to 600 × 600 JPEG in the browser. */
+  /* Photo (JPG, JPEG, PNG or SVG): drawn as an image, cropped to a centred square and saved as a 600 × 600 JPEG
+     in the browser. An SVG is rasterised the same way, so no SVG markup (or script inside it) is ever sent. */
   async function squarePhoto(file) {
-    const bmp = await createImageBitmap(file);
-    const s = Math.min(bmp.width, bmp.height), size = Math.min(600, s);
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, size, size);
-    return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
+    const src = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+      const w = img.naturalWidth || 600, h = img.naturalHeight || 600; // an SVG without a size gets a 600 px canvas
+      const s = Math.min(w, h), size = /svg/i.test(file.type) || /\.svg$/i.test(file.name) ? 600 : Math.min(600, s);
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, size, size); // transparent PNG/SVG backgrounds become white
+      g.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+      return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86));
+    } finally { URL.revokeObjectURL(src); }
   }
   const PHOTO_MB = 2, CV_MB = 5; // upload size limits
   const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
@@ -620,10 +627,10 @@
             <b class="ph-title">Photo <small>(optional)</small></b>
             <div class="btn-row" style="gap:8px;margin-top:8px">
               <label class="btn btn-secondary btn-sm" for="ph-input">${icon('file')}<span id="ph-btn-text">Upload photo</span></label>
-              <input class="sr-only" id="ph-input" type="file" accept="image/jpeg,image/png,image/webp">
+              <input class="sr-only" id="ph-input" type="file" accept=".jpg,.jpeg,.png,.svg,image/jpeg,image/png,image/svg+xml">
               <button type="button" class="btn btn-quiet btn-sm" id="ph-remove" hidden>Remove</button>
             </div>
-            <p class="small muted" id="ph-note" style="margin-top:6px">JPG, PNG or WebP, up to ${PHOTO_MB} MB. A clear, front-facing photo with a plain background. It is used on your profile if you join.</p>
+            <p class="small muted" id="ph-note" style="margin-top:6px">JPG, JPEG, PNG or SVG, up to ${PHOTO_MB} MB. A clear, front-facing photo with a plain background. It is used on your profile if you join.</p>
           </div>
         </div>
         <label>Full name<input name="name" autocomplete="name" required></label>
@@ -714,7 +721,7 @@
       const file = phInput.files[0];
       if (!file) return;
       phNote.className = 'small muted';
-      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { phNote.textContent = 'Please choose a JPG, PNG or WebP image.'; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
+      if (!/\.(jpe?g|png|svg)$/i.test(file.name) || (file.type && !/^image\/(jpeg|png|svg\+xml)$/.test(file.type))) { phNote.textContent = 'Please choose a JPG, JPEG, PNG or SVG image.'; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
       if (file.size > PHOTO_MB * 1024 * 1024) { phNote.textContent = `That photo is ${fmtSize(file.size)}; the limit is ${PHOTO_MB} MB. Please choose a smaller one.`; phNote.className = 'small form-msg err'; phInput.value = ''; return; }
       try {
         photo = await squarePhoto(file);

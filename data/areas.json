@@ -14,8 +14,25 @@
         "Query-based instance and panoptic segmentation with Transformers",
         "Vision–language models and multimodal LLMs for scene understanding",
         "3D vision: Gaussian Splatting and neural radiance fields",
-        "Video object segmentation and tracking",
-        "Autonomous-driving perception: BEV and occupancy prediction"
+        "Video object segmentation and tracking"
+      ],
+      "lead": ""
+    },
+    {
+      "name": "Autonomous Driving",
+      "group_label": "Computer Vision for Autonomous Driving",
+      "icon": "car",
+      "colour": "#2F5D8A",
+      "description": "Computer vision that lets a vehicle understand the road: finding and separating every car, person and object in a street scene, in good weather and bad.",
+      "topics": [
+        "Query-based instance segmentation of street scenes",
+        "Bird’s-eye-view (BEV) perception from multi-camera images",
+        "3D occupancy prediction",
+        "Camera–LiDAR–radar sensor fusion",
+        "3D object detection and multi-object tracking",
+        "End-to-end driving with vision–language–action models",
+        "Robust perception in rain, fog and at night",
+        "Trajectory prediction of road users"
       ],
       "lead": ""
     },
@@ -45,8 +62,7 @@
         "Geospatial foundation models (Prithvi, SatMAE)",
         "Multispectral and SAR image segmentation",
         "Change detection from satellite image time series",
-        "Land-cover mapping with weak and noisy labels",
-        "Flood and disaster mapping from satellite imagery"
+        "Land-cover mapping with weak and noisy labels"
       ],
       "lead": ""
     },
@@ -59,7 +75,28 @@
         "Crop disease detection from field and drone images",
         "Crop yield prediction from satellite time series",
         "Weed and plant segmentation for precision spraying",
-        "Field boundary delineation from satellite imagery"
+        "Field boundary delineation from satellite imagery",
+        "UAV multispectral and hyperspectral crop monitoring",
+        "Soil moisture and irrigation mapping with remote sensing",
+        "Fruit detection and counting for yield estimation",
+        "Livestock monitoring with computer vision"
+      ],
+      "lead": ""
+    },
+    {
+      "name": "Environmental Science & Engineering",
+      "icon": "drop",
+      "colour": "#2E8B6E",
+      "description": "A growing area for the lab: using machine learning and satellite data to measure and predict changes in air, water, land and climate.",
+      "topics": [
+        "Air-quality (PM2.5) prediction with machine learning",
+        "Water-quality monitoring from satellite imagery",
+        "Flood, drought and extreme-weather mapping",
+        "Land-use change and deforestation detection",
+        "Urban heat island analysis from thermal imagery",
+        "Plastic and waste detection in rivers and coasts",
+        "Climate and weather downscaling with deep learning",
+        "Carbon and vegetation biomass estimation"
       ],
       "lead": ""
     },

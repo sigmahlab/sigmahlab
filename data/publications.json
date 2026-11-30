@@ -17,7 +17,10 @@
       "index": "",
       "quartile": "",
       "impact_factor": null,
-      "areas": ["image-segmentation", "geo-spatial-and-remote-sensing"],
+      "areas": [
+        "image-segmentation",
+        "geo-spatial-and-remote-sensing"
+      ],
       "status": "submitted",
       "status_note": "",
       "bibtex": ""
@@ -38,7 +41,10 @@
       "index": "",
       "quartile": "",
       "impact_factor": null,
-      "areas": ["health-ai", "efficient-model-design"],
+      "areas": [
+        "health-ai",
+        "efficient-model-design"
+      ],
       "status": "camera",
       "status_note": "",
       "bibtex": ""
@@ -59,7 +65,10 @@
       "index": "",
       "quartile": "",
       "impact_factor": null,
-      "areas": ["image-segmentation"],
+      "areas": [
+        "image-segmentation",
+        "autonomous-driving"
+      ],
       "status": "published",
       "status_note": "December 2025",
       "bibtex": ""

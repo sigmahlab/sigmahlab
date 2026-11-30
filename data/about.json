@@ -37,7 +37,7 @@
   },
   "why": [
     { "icon": "shield", "title": "Trust comes first", "text": "Every model we build is checked for calibration and reports its uncertainty." },
-    { "icon": "target", "title": "Real problems", "text": "Our work starts from real data: heart-disease risk, satellite images and street scenes." },
+    { "icon": "target", "title": "Real problems", "text": "Our work starts from real data: heart-disease risk, satellite images and street scenes for autonomous driving." },
     { "icon": "cpu", "title": "Efficient by design", "text": "We prefer compact models that run where they are needed over the largest possible network." },
     { "icon": "book", "title": "Published work", "text": "Papers at ICCIT 2025 and ICCIT 2026, with more under submission." },
     { "icon": "users", "title": "A team across universities", "text": "Members and collaborators study and work at universities in Bangladesh and China." },
